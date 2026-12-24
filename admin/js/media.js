@@ -98,6 +98,7 @@ export function uploadMedia(file, { onProgress } = {}) {
       }
       if (xhr.status >= 200 && xhr.status < 300 && data && data.id != null) {
         remember(data);
+        invalidateLibrary(); // the library listing is now one item out of date
         resolve(data);
         return;
       }
@@ -193,7 +194,11 @@ export function mediaUrl(id, { thumb = false } = {}) {
     if (thumb && info.thumb_url) return absolute(info.thumb_url);
     if (info.url) return absolute(info.url);
   }
-  return `${MEDIA_BASE}/media/${encodeURIComponent(id)}/file`;
+  // Not in the session cache - which is the normal case when reopening a post
+  // whose media was uploaded earlier. The backend serves media by id alone for
+  // exactly this, so there is no filename to guess.
+  const path = thumb ? "/thumb" : "";
+  return `${MEDIA_BASE}/media/${encodeURIComponent(id)}${path}`;
 }
 
 export function isImage(id) {
@@ -208,6 +213,11 @@ export function isImage(id) {
  * post written on another device.
  */
 let libraryPromise = null;
+
+export function invalidateLibrary() {
+  libraryPromise = null;
+}
+
 export async function listMedia({ force = false } = {}) {
   if (force) libraryPromise = null;
   if (!libraryPromise) {

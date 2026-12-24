@@ -428,6 +428,22 @@
   height: 18px;
 }
 
+.rt__linkrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding: var(--s2);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+.rt__linkrow[hidden] {
+  display: none;
+}
+.rt__linkinput {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 .rt__surface {
   min-height: 7.5rem;
   padding: var(--s3);

@@ -276,9 +276,14 @@ function wireLogin() {
       } else if (err.status === 401 || err.status === 403 || err.status === 422) {
         fail("That username and password do not match. Try again.");
       } else if (err.status === 429) {
-        // The backend's message carries the real wait, because shared/api.js
-        // does not expose the Retry-After header to callers.
-        fail(err.message || "Too many sign-in attempts. Wait fifteen minutes and try once more.");
+        // api.js now surfaces Retry-After, so quote the real wait. The
+        // server's own sentence is the fallback when the header is absent.
+        const mins = err.retryAfter ? Math.ceil(err.retryAfter / 60) : null;
+        fail(
+          mins
+            ? `Too many sign-in attempts. Try again in ${mins} minute${mins === 1 ? "" : "s"}.`
+            : err.message || "Too many sign-in attempts. Wait fifteen minutes and try once more.",
+        );
       } else if (err.status === 503) {
         fail(
           err.message ||
