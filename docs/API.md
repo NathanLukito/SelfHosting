@@ -179,3 +179,57 @@ is invalid with credentials.
 Allowed headers must include `Authorization` and `Content-Type`. If a tunnel
 requires an extra request header, it must be added here too, or the browser's
 preflight `OPTIONS` fails before any route runs.
+
+---
+
+# Additions made during implementation
+
+The backend added these after the contract was frozen. They are additive — no
+contracted field or status code changed — and are recorded here so this document
+stays the single source of truth.
+
+## Extra routes
+
+### `GET /api/media` **[auth]**
+Lists uploaded media. The admin panel's media picker needs this and the original
+contract had no route for it.
+
+### `GET /api/posts?status=draft|all` **[auth]**
+Includes drafts in the list. Honoured **only** for an authenticated caller —
+anonymous requests always get published posts regardless of this parameter.
+
+### `GET /`
+A plain service banner. Exists because this URL gets pasted into a browser to
+check whether the tunnel is up.
+
+## Extra fields
+
+`thumb_url` on media objects and on the `POST /api/media` response. Prefer it
+over the full image anywhere a thumbnail will do — every byte leaves the phone.
+
+## Status codes the contract left open
+
+| Code | Meaning |
+|---|---|
+| `413 file_too_large` | Upload over the 25 MB cap (10 MB for animated GIFs). Distinct from 415, which is wrong *type*. |
+| `409 slug_taken` | A `PUT` tried to take a slug another post already owns. |
+| `503 not_configured` | The phone's `.env` is missing a required key. |
+
+## Behaviour worth knowing when building against this
+
+- **Media URLs are relative** (`/media/31/cover.webp`). Clients must prepend
+  `MEDIA_BASE`. A bare relative URL resolves against the Pages origin and 404s.
+- **`paragraph.html` has no wrapping `<p>`** — the renderer supplies the block
+  element. The sanitizer strips `<p>` and adds `rel="noopener noreferrer"`.
+- **Comment `name` and `body` are plain text**, never HTML. Escape on render.
+  This is the main XSS surface on the public site.
+- **Images are stripped of EXIF** on upload, so phone-camera GPS never ships.
+- **`requests_today` excludes** `/api/health` and `/api/telemetry`, so dashboard
+  polling does not inflate the number shown to visitors.
+- **`uptime_seconds` is the backend process's uptime**, not the phone's boot
+  time. Label it honestly in UI.
+- **Animated GIFs stay GIFs** (capped at 10 MB) rather than being re-encoded —
+  re-encoding animation on a phone is slow and lossy. A still thumbnail is still
+  generated.
+- **The login limiter clears on success**, so the blogger is never locked out by
+  someone else guessing from the same address.

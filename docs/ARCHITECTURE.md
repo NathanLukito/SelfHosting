@@ -87,5 +87,6 @@ sensitive on its own.
   embedded from YouTube or Vimeo. See `docs/API.md`.
 - **No horizontal scaling, ever.** SQLite with WAL on one device. For ~10 users
   this is correct and simple; it is not a starting point for more.
-- **Backups are not solved yet.** The SQLite file and `media/` live on one phone.
-  Open item for the supervisor.
+- **No backups, by choice.** The SQLite file and `media/` live on one phone and
+  are not replicated anywhere. This is a personal project and losing the data is
+  an accepted tradeoff — it is not an oversight, so please don't "fix" it.

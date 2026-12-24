@@ -1,0 +1,15 @@
+# Never commit secrets or generated data from the phone.
+
+.env
+venv/
+__pycache__/
+*.pyc
+
+# SQLite database and its WAL sidecars.
+blog.db
+blog.db-wal
+blog.db-shm
+*.sqlite
+
+# Uploaded media lives on the phone only.
+media/

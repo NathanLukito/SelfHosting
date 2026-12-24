@@ -1,0 +1,4 @@
+# The runit script is read by Termux's sh. It must keep LF endings even when
+# the repository is checked out on Windows, or the shebang line ends in \r and
+# the service fails with a confusing "not found".
+service/run text eol=lf

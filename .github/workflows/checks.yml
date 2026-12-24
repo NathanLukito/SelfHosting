@@ -1,0 +1,109 @@
+name: PR checks
+
+# Cheap, dependency-light gate on pull requests. It does NOT run tests - there
+# are none yet, and this must never fail for that reason. It answers exactly
+# three questions:
+#   1. does every Python file in backend/ parse?
+#   2. does every JS file in frontend/ parse as an ES module?
+#   3. did a .env file or an obvious secret get committed?
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Python syntax (backend/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13" # matches the phone's CPython
+
+      - name: Compile every .py under backend/
+        run: |
+          if [ ! -d backend ]; then echo "no backend/ yet - skipping"; exit 0; fi
+          # venv/ and __pycache__ are gitignored, but exclude them anyway so this
+          # behaves the same if it is ever run on a working tree.
+          find backend -name '*.py' -not -path '*/__pycache__/*' -not -path '*/venv/*' -not -path '*/.venv/*' > /tmp/pyfiles.txt
+          count=$(wc -l < /tmp/pyfiles.txt)
+          echo "found $count python file(s)"
+          if [ "$count" -eq 0 ]; then echo "no .py files yet - skipping"; exit 0; fi
+          cat /tmp/pyfiles.txt
+          xargs -d '\n' --no-run-if-empty python -m py_compile < /tmp/pyfiles.txt
+          echo "all python files parse"
+
+  javascript:
+    name: JS syntax (frontend/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # node --check parses a .js file as CommonJS, which fails on import/export.
+      # Copying each file to a .mjs twin forces ES module parsing - which is what
+      # the browser actually does with these files.
+      - name: node --check every .js as an ES module
+        run: |
+          if [ ! -d frontend ]; then echo "no frontend/ yet - skipping"; exit 0; fi
+          find frontend -name '*.js' -not -path '*/node_modules/*' > /tmp/jsfiles.txt
+          count=$(wc -l < /tmp/jsfiles.txt)
+          echo "found $count js file(s)"
+          if [ "$count" -eq 0 ]; then echo "no .js files yet - skipping"; exit 0; fi
+          fail=0
+          while IFS= read -r f; do
+            mkdir -p "/tmp/jscheck/$(dirname "$f")"
+            cp "$f" "/tmp/jscheck/$f.mjs"
+            if node --check "/tmp/jscheck/$f.mjs"; then
+              echo "ok   $f"
+            else
+              echo "::error file=$f::syntax error"
+              fail=1
+            fi
+          done < /tmp/jsfiles.txt
+          exit $fail
+
+  secrets:
+    name: No committed secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: No .env file committed
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env$' || true)
+          if [ -n "$bad" ]; then echo "::error::a .env file is committed: $bad"; exit 1; fi
+          other=$(git ls-files | grep -E '(^|/)\.env\..+$' | grep -v '\.env\.example$' || true)
+          if [ -n "$other" ]; then echo "::error::suspicious env file committed: $other"; exit 1; fi
+          echo "no .env files tracked"
+
+      - name: Obvious secret patterns
+        run: |
+          : > /tmp/pat.txt
+          printf '%s\n' '-----BEGIN [A-Z ]*PRIVATE KEY-----' >> /tmp/pat.txt
+          printf '%s\n' 'AKIA[0-9A-Z]{16}' >> /tmp/pat.txt
+          printf '%s\n' 'gh[pousr]_[A-Za-z0-9]{36}' >> /tmp/pat.txt
+          printf '%s\n' 'eyJhIjoi[A-Za-z0-9+/=]{20,}' >> /tmp/pat.txt
+          printf '%s\n' 'eyJ[A-Za-z0-9_-]{15,}[.]eyJ[A-Za-z0-9_-]{15,}[.]' >> /tmp/pat.txt
+          printf '%s\n' 'xox[abps]-[A-Za-z0-9-]{10,}' >> /tmp/pat.txt
+          # The value must contain a digit, so ALL_CAPS placeholders in docs do not trip it.
+          printf '%s\n' '(JWT_SECRET|SECRET_KEY|WEBDAV_PASS|API_KEY|AUTHTOKEN)[[:space:]]*[:=][[:space:]]*.?[A-Za-z0-9+/=_-]{8,}[0-9][A-Za-z0-9+/=_-]{8,}' >> /tmp/pat.txt
+          # This workflow stores those patterns as literals, so it excludes itself.
+          git ls-files -z | grep -zv '^[.]github/workflows/checks[.]yml$' | xargs -0 --no-run-if-empty grep -nIE -f /tmp/pat.txt > /tmp/hits.txt || true
+          if [ -s /tmp/hits.txt ]; then echo "::error::possible secret committed:"; cat /tmp/hits.txt; exit 1; fi
+          echo "no secret patterns found"
+
+      - name: Remind about backend/.env.example
+        run: |
+          if [ -d backend ] && [ ! -f backend/.env.example ]; then
+            echo "::warning::backend/.env.example is missing - the phone's .env keys are undocumented"
+          fi
