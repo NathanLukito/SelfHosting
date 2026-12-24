@@ -179,41 +179,97 @@ export function richText({ value = "", onChange, placeholder = "Write…", label
     emit();
   };
 
-  const addLink = async () => {
-    surface.focus();
-    const sel = window.getSelection();
-    const hadSelection = sel && sel.rangeCount > 0 && String(sel).length > 0;
-    const range = hadSelection ? sel.getRangeAt(0).cloneRange() : null;
-    const url = window.prompt("Link address (https://… or mailto:…)", "https://");
-    if (!url) return;
-    const href = safeHref(url);
+  // Link editing is an inline row rather than a window.prompt: the prompt
+  // steals focus, cannot be styled, and on a phone it is a modal interruption
+  // in the middle of a sentence.
+  let savedRange = null;
+
+  const linkInput = el("input.input.rt__linkinput", {
+    type: "url",
+    placeholder: "https://…",
+    inputmode: "url",
+    spellcheck: "false",
+    autocapitalize: "none",
+    "aria-label": "Link address",
+  });
+
+  const closeLinkRow = (refocus = true) => {
+    linkRow.hidden = true;
+    linkInput.value = "";
+    if (refocus) restoreSelection();
+  };
+
+  const applyLink = () => {
+    const href = safeHref(linkInput.value);
     if (!href) {
       toast("That address will not open in a browser. Use https://, mailto: or a path like /about.", {
         tone: "error",
       });
+      linkInput.focus();
       return;
     }
-    surface.focus();
-    if (range) {
-      sel.removeAllRanges();
-      sel.addRange(range);
-      const a = document.createElement("a");
-      a.setAttribute("href", href);
+    restoreSelection();
+    const sel = window.getSelection();
+    const a = document.createElement("a");
+    a.setAttribute("href", href);
+    if (savedRange && String(savedRange).length) {
       try {
-        a.appendChild(range.extractContents());
-        range.insertNode(a);
+        a.appendChild(savedRange.extractContents());
+        savedRange.insertNode(a);
       } catch {
+        closeLinkRow();
         return;
       }
     } else {
-      const a = document.createElement("a");
-      a.setAttribute("href", href);
-      a.textContent = href.replace(/^https?:\/\//, "");
-      const r = sel && sel.rangeCount ? sel.getRangeAt(0) : null;
-      if (r) r.insertNode(a);
+      a.textContent = href.replace(/^https?:\/\//, "").replace(/^mailto:/, "");
+      if (savedRange) savedRange.insertNode(a);
       else surface.append(a);
     }
+    if (sel) {
+      sel.removeAllRanges();
+      const after = document.createRange();
+      after.setStartAfter(a);
+      after.collapse(true);
+      sel.addRange(after);
+    }
+    linkRow.hidden = true;
+    linkInput.value = "";
     emit();
+  };
+
+  const linkRow = el("div.rt__linkrow", { hidden: true }, [
+    linkInput,
+    el("button.btn.btn--small.btn--primary", { type: "button", text: "Link it", onClick: applyLink }),
+    el("button.btn.btn--small", { type: "button", text: "Cancel", onClick: () => closeLinkRow() }),
+  ]);
+
+  linkInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyLink();
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      closeLinkRow();
+    }
+  });
+
+  function restoreSelection() {
+    surface.focus();
+    if (!savedRange) return;
+    const sel = window.getSelection();
+    if (!sel) return;
+    sel.removeAllRanges();
+    sel.addRange(savedRange);
+  }
+
+  const addLink = () => {
+    const sel = window.getSelection();
+    savedRange =
+      sel && sel.rangeCount && surface.contains(sel.getRangeAt(0).commonAncestorContainer)
+        ? sel.getRangeAt(0).cloneRange()
+        : null;
+    linkRow.hidden = false;
+    linkInput.focus();
   };
 
   const clearFormatting = () => {
@@ -253,7 +309,7 @@ export function richText({ value = "", onChange, placeholder = "Write…", label
     const html = dt.getData("text/html");
     const text = dt.getData("text/plain");
     const clean = html ? sanitizeInline(html) : escapeText(text || "").replace(/\r?\n/g, "<br>");
-    insertHtmlAtCaret(clean);
+    insertHtmlAtCaret(clean, surface);
     emit();
   });
 
@@ -288,18 +344,27 @@ export function richText({ value = "", onChange, placeholder = "Write…", label
     } else if (e.key === "Enter" && !e.shiftKey) {
       // A paragraph block is one paragraph. Enter is a line break inside it.
       e.preventDefault();
-      insertHtmlAtCaret("<br>");
+      insertHtmlAtCaret("<br>", surface);
       emit();
     }
   });
 
-  return el("div.rt", {}, [bar, surface]);
+  return el("div.rt", {}, [bar, linkRow, surface]);
 }
 
-function insertHtmlAtCaret(html) {
+function insertHtmlAtCaret(html, surface = null) {
   const sel = window.getSelection();
   if (!sel || sel.rangeCount === 0) return;
-  const range = sel.getRangeAt(0);
+  let range = sel.getRangeAt(0);
+  // If the caret is not actually inside this editor, put the text at the end
+  // rather than wherever the browser last left it.
+  if (surface && !surface.contains(range.commonAncestorContainer)) {
+    range = document.createRange();
+    range.selectNodeContents(surface);
+    range.collapse(false);
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
   range.deleteContents();
   const tpl = document.createElement("template");
   tpl.innerHTML = html;
