@@ -25,11 +25,14 @@ export function setToken(t) {
 // Thrown for every failed call. `offline` means the phone did not answer at
 // all, which the UI presents differently from a real API error.
 export class ApiError extends Error {
-  constructor(message, { status = 0, code = "unknown", offline = false } = {}) {
+  constructor(message, { status = 0, code = "unknown", offline = false, retryAfter = null } = {}) {
     super(message);
     this.status = status;
     this.code = code;
     this.offline = offline;
+    // Seconds to wait, from the Retry-After header on a 429. Null when the
+    // server did not say. UIs should show the real wait, not "try later".
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -64,9 +67,14 @@ export async function api(path, { method = "GET", body, auth = false, signal } =
 
   if (!res.ok) {
     const e = data?.error ?? {};
+    const header = res.headers.get("Retry-After");
+    const retryAfter = header && /^\d+$/.test(header.trim())
+      ? parseInt(header, 10)
+      : null;
     throw new ApiError(e.message ?? `Request failed (${res.status}).`, {
       status: res.status,
       code: e.code ?? "unknown",
+      retryAfter,
     });
   }
   return data;

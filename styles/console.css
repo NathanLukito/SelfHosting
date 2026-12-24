@@ -1,0 +1,868 @@
+/* The console: dashboard only. Dense, instrumented, hairline-ruled.
+   None of this is allowed anywhere near post.html. */
+
+@import url("base.css");
+
+.wrap {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.topbar__in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 52px;
+}
+.mark {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  text-decoration: none;
+  min-height: 44px;
+  align-content: center;
+  flex-wrap: wrap;
+}
+.mark span {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ---------- the instrument panel ---------- */
+
+.panel {
+  margin-top: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* strip: lamp, host, controls */
+.strip {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+.lamp::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  box-shadow: 0 0 0 0 transparent;
+}
+.lamp[data-link="up"]::before {
+  background: var(--ok);
+}
+.lamp[data-link="down"]::before {
+  background: var(--danger);
+}
+/* One pulse per successful poll: an echo of a real event, not a loop. */
+.lamp[data-beat="1"]::before {
+  animation: beat 600ms var(--ease) 1;
+}
+@keyframes beat {
+  from {
+    box-shadow: 0 0 0 0 var(--accent-soft);
+  }
+  to {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
+.strip__host {
+  font-size: var(--t-xs);
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.strip__ctl {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin-left: auto;
+}
+
+/* the panel body */
+.rack {
+  display: grid;
+  gap: var(--s5);
+  padding: var(--s5) var(--s4);
+}
+.pitch {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--t-md);
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+.pitch b {
+  font-weight: 500;
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 1px;
+}
+
+/* hero figure: uptime */
+.hero {
+  display: grid;
+  gap: var(--s1);
+}
+.hero__label {
+  font-size: var(--t-xs);
+  color: var(--muted);
+  font-weight: 500;
+}
+.hero__val {
+  font-size: clamp(2rem, 11vw, 2.75rem);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.hero__sub {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+/* readouts */
+.dials {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.dial {
+  background: var(--surface);
+  padding: var(--s3);
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+}
+.dial__k {
+  font-size: var(--t-xs);
+  color: var(--muted);
+  font-weight: 500;
+}
+.dial__v {
+  font-size: var(--t-md);
+  line-height: 1.15;
+  font-weight: 500;
+}
+.dial__n {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+/* A value that just changed gets one short wash. */
+.flash {
+  animation: wash 700ms var(--ease) 1;
+}
+@keyframes wash {
+  from {
+    background: var(--live-soft);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+/* meters: one ratio against a limit */
+.meter {
+  display: grid;
+  gap: var(--s2);
+  grid-column: 1 / -1;
+  background: var(--surface);
+  padding: var(--s3);
+}
+.meter__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  font-weight: 500;
+}
+.meter__track {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--live-soft);
+  overflow: hidden;
+}
+.meter__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: 99px;
+  background: var(--live);
+  transition: width var(--dur) var(--ease);
+}
+.meter__fill[data-sev="high"] {
+  background: var(--danger);
+}
+.meter[data-dead="1"] .meter__track {
+  background: var(--surface-2);
+}
+
+/* footer strip of the panel: counters */
+.gauges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s5);
+  padding: var(--s3) var(--s4);
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.gauge {
+  display: grid;
+  gap: 2px;
+}
+.gauge__v {
+  font-size: var(--t-base);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+/* poll log: every telemetry fetch, as it happens */
+.log {
+  border-top: 1px solid var(--line);
+}
+.log > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+}
+.log > summary::-webkit-details-marker {
+  display: none;
+}
+.log > summary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform var(--dur-fast) var(--ease);
+}
+.log[open] > summary::before {
+  transform: rotate(45deg);
+}
+.log > summary:hover {
+  color: var(--text);
+}
+.log__list {
+  margin: 0;
+  padding: 0 var(--s4) var(--s4);
+  list-style: none;
+  display: grid;
+  gap: 2px;
+  font-size: var(--t-xs);
+}
+.log__list li {
+  display: grid;
+  grid-template-columns: 8ch 1fr auto;
+  gap: var(--s3);
+  align-items: baseline;
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.log__list li:last-child {
+  border-bottom: 0;
+}
+.log__t {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.log__r[data-ok="0"] {
+  color: var(--danger);
+}
+
+/* ---------- section furniture ---------- */
+
+.sec {
+  margin-top: var(--s7);
+}
+.sec__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s4);
+}
+.sec__head h2 {
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.sec__note {
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+/* ---------- filter row: one row, above everything it scopes ---------- */
+
+.rig {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  margin-top: var(--s6);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+.rig__k {
+  font-size: var(--t-xs);
+  color: var(--muted);
+  font-weight: 500;
+  margin-right: var(--s1);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s3);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.chip[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.chip--clear {
+  border-style: dashed;
+}
+
+/* ---------- activity chart ---------- */
+
+.viz {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: var(--s4);
+  margin-top: var(--s5);
+}
+.viz__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s5);
+}
+.viz__head h3 {
+  margin: 0;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.viz__head p {
+  margin: 0;
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.viz__body {
+  position: relative;
+}
+.viz[data-stale="1"] .viz__body {
+  opacity: 0.45;
+}
+
+/* plot: a fixed plot height plus an axis band the container accounts for */
+.plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px; /* the surface gap does the separating */
+  height: 132px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+/* one recessive hairline at the top of the scale */
+.plot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  border-top: 1px solid var(--line);
+}
+.col {
+  flex: 1 1 0;
+  max-width: 24px;
+  min-width: 0;
+  margin-inline: auto;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+}
+.col__bar {
+  width: 100%;
+  background: var(--accent);
+  border-radius: 4px 4px 0 0; /* rounded data-end, square at the baseline */
+  transition: height var(--dur) var(--ease), background var(--dur-fast) var(--ease);
+}
+.col__bar[data-zero="1"] {
+  background: var(--line);
+  border-radius: 0;
+}
+.col:hover .col__bar,
+.col:focus-visible .col__bar {
+  filter: brightness(1.2);
+}
+.plot[data-emph="1"] .col__bar {
+  background: var(--line);
+}
+.plot[data-emph="1"] .col[aria-pressed="true"] .col__bar {
+  background: var(--accent);
+}
+.col__peak {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.axis {
+  display: flex;
+  gap: 2px;
+  padding-top: var(--s2);
+  min-height: 26px;
+}
+.axis span {
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+.tip {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, -100%);
+  padding: var(--s2) var(--s3);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tip[hidden] {
+  display: none;
+}
+.tip b {
+  display: block;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.tip span {
+  color: var(--muted);
+}
+
+.table-view {
+  margin-top: var(--s4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--s1);
+}
+.table-view > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: var(--t-xs);
+  color: var(--muted);
+  cursor: pointer;
+}
+.table-view > summary:hover {
+  color: var(--text);
+}
+.table-view table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-xs);
+}
+.table-view th,
+.table-view td {
+  text-align: left;
+  padding: var(--s2) var(--s3) var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+}
+.table-view th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.table-view td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- post lists ---------- */
+
+.feeds {
+  display: grid;
+  gap: var(--s7);
+  margin-top: var(--s6);
+}
+
+/* trending: a genuine ranking, so these numbers are a real sequence */
+.rank {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: r;
+  border-top: 1px solid var(--line);
+}
+.rank > li {
+  counter-increment: r;
+  border-bottom: 1px solid var(--line);
+}
+.rank__a {
+  display: grid;
+  grid-template-columns: 2.5ch 1fr;
+  gap: var(--s3);
+  padding: var(--s4) var(--s1);
+  text-decoration: none;
+  color: inherit;
+  transition: background var(--dur-fast) var(--ease);
+}
+.rank__a:hover {
+  background: var(--surface);
+}
+.rank__a::before {
+  content: counter(r);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  padding-top: 3px;
+}
+.rank h3 {
+  margin: 0;
+  font-size: var(--t-base);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.rank__a:hover h3 {
+  color: var(--accent);
+}
+
+/* recent: a hairline rail, deliberately a different shape to trending */
+.rail {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--s5);
+}
+.rail > li {
+  padding-left: var(--s4);
+  border-left: 1px solid var(--line);
+  position: relative;
+}
+.rail > li::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  top: 10px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.rail > li:hover::before {
+  background: var(--accent);
+}
+.rail h3 {
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.rail h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.rail h3 a:hover {
+  color: var(--accent);
+}
+.rail__date {
+  display: block;
+  font-size: var(--t-xs);
+  color: var(--muted);
+  margin-bottom: var(--s1);
+}
+
+.sum {
+  margin: var(--s2) 0 0;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  line-height: 1.55;
+  max-width: 62ch;
+}
+
+/* meta row: gapped, never joined with dots */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin-top: var(--s3);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+}
+.meta .icon {
+  width: 13px;
+  height: 13px;
+  opacity: 0.85;
+}
+.tagline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+.tagline span {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 1px var(--s2);
+}
+
+/* ---------- page footer ---------- */
+
+.foot {
+  margin-top: var(--s8);
+  border-top: 1px solid var(--line);
+  padding: var(--s5) 0 var(--s7);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.foot p {
+  margin: 0 0 var(--s2);
+  max-width: 62ch;
+}
+
+/* ---------- one orchestrated load reveal (dashboard only) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal > * {
+    opacity: 0;
+    animation: rise 420ms var(--ease) forwards;
+  }
+  .reveal > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .reveal > *:nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .reveal > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .reveal > *:nth-child(n + 4) {
+    animation-delay: 210ms;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ---------- up from 360 ---------- */
+
+@media (min-width: 600px) {
+  .dials {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .meter {
+    grid-column: span 2;
+  }
+  .rack {
+    padding: var(--s5);
+  }
+  .plot {
+    height: 160px;
+  }
+  .rank h3 {
+    font-size: var(--t-md);
+  }
+}
+
+@media (min-width: 900px) {
+  .rack {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+    column-gap: var(--s6);
+  }
+  .pitch {
+    grid-column: 1;
+  }
+  .hero {
+    grid-column: 1;
+  }
+  .dials {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .hero__val {
+    font-size: 2.75rem;
+  }
+  .feeds {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: var(--s6);
+    align-items: start;
+  }
+}
+
+@media (min-width: 1200px) {
+  .pitch {
+    font-size: var(--t-lg);
+  }
+}
+
+/* a reading that is frozen is no longer live, so it stops being amber */
+.hero__val.is-stale,
+.dial__v.is-stale {
+  color: var(--muted);
+}
+
+/* axis label thinning - the slots keep their width, the text steps out */
+.axis[data-step="2"] span:not(:nth-child(2n + 1)),
+.axis[data-step="3"] span:not(:nth-child(3n + 1)) {
+  visibility: hidden;
+}
+
+/* the console alert slot only takes space when it has something to say */
+.alert-slot:empty {
+  display: none;
+}
+.alert-slot {
+  padding: 0 var(--s4) var(--s4);
+}
+.sec--flush {
+  margin-top: 0;
+}
+.sec__head h3 {
+  margin: 0;
+  font-size: var(--t-md);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.noscript-state {
+  margin-top: var(--s5);
+}
+.feeds > .sec {
+  margin-top: 0;
+}
+.tele.is-stale {
+  color: var(--muted);
+}
+
+/* the chart says so in words when there is nothing to plot */
+.viz__state {
+  padding-block: var(--s2) var(--s4);
+}
+
+/* two-tick y-scale, kept out of the flex flow */
+.plot,
+.axis {
+  padding-left: 2.5ch;
+}
+.plot__tick {
+  position: absolute;
+  left: 0;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--muted);
+}
+.plot__tick[data-at="top"] {
+  top: 0;
+  transform: translateY(-50%);
+}
+.plot__tick[data-at="base"] {
+  bottom: 0;
+  transform: translateY(50%);
+}
+
+/* A meter with nothing to meter shows no bar at all - an empty track reads
+   as "zero", which is not what a null reading means. */
+.meter[data-dead="1"] .meter__track {
+  display: none;
+}
