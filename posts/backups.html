@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The backup setup I actually trust · Self Hosting Notes</title>
+<meta name="description" content="Three copies, two media, one offsite - and the restore test that proved it works.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-title" href="../index.html">Self<span>Hosting</span></a>
+    <nav>
+      <a href="../index.html">Posts</a>
+      <a href="../about.html">About</a>
+      <a href="https://github.com/NathanLukito/SelfHosting">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <div class="meta">9 December 2026</div>
+    <h1>The backup setup I actually trust</h1>
+    <p class="lede">A backup you haven't restored from is a rumour, not a backup.</p>
+
+    <p>For two years I had backups running nightly and felt fine about it. Then I tried to recover a
+    single deleted folder and discovered the job had been failing silently since a disk swap in the
+    spring. The notifications went to an address I no longer read.</p>
+
+    <h2>What I run now</h2>
+    <p>Still the old 3-2-1 rule, because nothing better has come along:</p>
+    <ul>
+      <li><strong>Three copies</strong> of anything I'd be upset to lose.</li>
+      <li><strong>Two different media</strong> &mdash; disks in the server, plus an external drive.</li>
+      <li><strong>One offsite</strong>, encrypted before it leaves the house.</li>
+    </ul>
+
+    <p>Snapshots run hourly and expire on a schedule, so a mistake I notice a week later is still
+    recoverable:</p>
+
+    <pre><code>restic backup /srv/data --tag nightly
+restic forget --keep-daily 7 --keep-weekly 5 --keep-monthly 12 --prune</code></pre>
+
+    <h2>The part most people skip</h2>
+    <p>Once a month I restore a random file to a scratch directory and diff it against the original.
+    It takes four minutes. It is the only step that tells me the other steps work.</p>
+
+    <blockquote>Backups are a testing problem wearing a storage problem's clothes.</blockquote>
+
+    <h2>Alerts that reach me</h2>
+    <p>The failure mode that bit me wasn't a broken backup &mdash; it was a broken notification. So the
+    job now reports success, not just failure, to a channel I read daily. A silent week is itself the
+    alarm.</p>
+
+    <hr>
+    <a class="back" href="../index.html">&larr; All posts</a>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">&copy; 2026 Nathan Lukito &middot; Built as plain HTML, hosted on GitHub Pages</div>
+</footer>
+
+</body>
+</html>

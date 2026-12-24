@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hello, world · Self Hosting Notes</title>
+<meta name="description" content="Why I'm keeping these notes in public instead of in a scratch file.">
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="site-title" href="../index.html">Self<span>Hosting</span></a>
+    <nav>
+      <a href="../index.html">Posts</a>
+      <a href="../about.html">About</a>
+      <a href="https://github.com/NathanLukito/SelfHosting">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <article>
+    <div class="meta">24 December 2026</div>
+    <h1>Hello, world</h1>
+    <p class="lede">Starting a blog is easy. Keeping one is the interesting part.</p>
+
+    <p>Every few months I solve the same problem twice. I fix a container that won't start, nod
+    knowingly, and then six weeks later hit the identical error with no memory of the fix. The notes
+    existed &mdash; scattered across terminal scrollback, a <code>notes.txt</code> that I never opened,
+    and three abandoned note-taking apps.</p>
+
+    <p>So this site. The rule is simple: if I spent more than an hour on something, it gets written
+    down here, in public, where I'm slightly embarrassed to be vague.</p>
+
+    <h2>What writing in public changes</h2>
+    <p>Private notes let you write "fixed the DNS thing." Public notes don't. You have to name the
+    thing, say what you changed, and admit when you don't know why it worked. That extra pressure is
+    the entire point.</p>
+
+    <blockquote>The best time to document a fix is while you're still annoyed about it.</blockquote>
+
+    <h2>The setup</h2>
+    <p>No static site generator, no theme, no plugins. Three HTML files and a stylesheet, pushed to a
+    branch. Adding a post means copying a file and editing the text:</p>
+
+    <pre><code>cp posts/hello-world.html posts/new-post.html
+git add . &amp;&amp; git commit -m "New post"
+git push</code></pre>
+
+    <p>If publishing takes more than one command, I stop publishing. Ask me how I know.</p>
+
+    <hr>
+    <a class="back" href="../index.html">&larr; All posts</a>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">&copy; 2026 Nathan Lukito &middot; Built as plain HTML, hosted on GitHub Pages</div>
+</footer>
+
+</body>
+</html>
