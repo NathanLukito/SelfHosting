@@ -476,3 +476,27 @@ def delete(media_id: int) -> None:
     execute("UPDATE posts SET cover_media_id = NULL WHERE cover_media_id = ?", (media_id,))
     get_db().commit()
     shutil.rmtree(media_dir(media_id), ignore_errors=True)
+
+
+def serve_canonical(media_id: int, variant: str = "full"):
+    """GET /media/:id and /media/:id/thumb -- reference media by id alone.
+
+    Post blocks store only `media_id`, never the stored filename, so a client
+    rendering a block has no way to build the canonical /media/:id/:filename
+    URL. Rather than leak filenames into every block, resolve the name here and
+    serve the same bytes. The id-only form is what blocks use; the named form
+    stays the canonical, hard-cached URL for covers and direct links.
+    """
+    row = query_one(
+        "SELECT filename, thumb_filename FROM media WHERE id = ? AND deleted_at IS NULL",
+        (media_id,),
+    )
+    if row is None:
+        raise ApiError(404, "not_found", "That file is not here.")
+
+    name = row["thumb_filename"] if variant == "thumb" else row["filename"]
+    # Not every file has a thumbnail (PDFs, documents) - fall back to the real
+    # file so a thumb URL never dead-ends.
+    if not name:
+        name = row["filename"]
+    return serve(media_id, name)

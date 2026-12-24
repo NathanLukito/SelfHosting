@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Writing desk</title>
+    <link rel="stylesheet" href="../shared/tokens.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="editor.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar" id="topbar" hidden>
+      <div class="topbar__in">
+        <a class="topbar__mark" href="#/posts">Writing desk</a>
+        <div class="topbar__health" id="topbar-health"></div>
+        <nav class="topbar__nav" aria-label="Sections">
+          <a class="topbar__link" href="#/posts" data-nav="posts">Posts</a>
+          <a class="topbar__link" href="#/comments" data-nav="comments">Comments</a>
+        </nav>
+        <div class="topbar__end">
+          <button type="button" class="icon-btn" id="theme-btn" aria-label="Theme: follow system">
+            <span class="icon-btn__glyph" id="theme-glyph" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="btn btn--quiet" id="signout-btn">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- Boot -->
+      <section class="view view--center" id="view-boot">
+        <p class="boot">Checking your sign-in…</p>
+      </section>
+
+      <!-- Login -->
+      <section class="view view--center" id="view-login" hidden>
+        <form class="auth" id="login-form" novalidate>
+          <h1 class="auth__h">Sign in</h1>
+          <p class="auth__sub">One blogger, one phone. There is nothing else here.</p>
+          <div class="auth__health" id="login-health"></div>
+
+          <div class="field">
+            <label class="field__label" for="login-user">Username</label>
+            <input
+              class="input"
+              id="login-user"
+              name="username"
+              type="text"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="login-pass">Password</label>
+            <input
+              class="input"
+              id="login-pass"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <p class="auth__error" id="login-error" role="alert" hidden></p>
+
+          <button class="btn btn--primary btn--block" type="submit" id="login-submit">Sign in</button>
+        </form>
+      </section>
+
+      <!-- Post list -->
+      <section class="view" id="view-posts" hidden>
+        <div class="wrap">
+          <div class="page-head">
+            <div>
+              <h1 class="page-head__h">Posts</h1>
+              <p class="page-head__sub" id="posts-count"></p>
+            </div>
+            <button type="button" class="btn btn--primary" id="new-post-btn">Write a new post</button>
+          </div>
+
+          <div class="filters" role="tablist" aria-label="Filter posts">
+            <button type="button" class="filter" role="tab" data-filter="all" aria-selected="true">All</button>
+            <button type="button" class="filter" role="tab" data-filter="draft" aria-selected="false">Drafts</button>
+            <button type="button" class="filter" role="tab" data-filter="published" aria-selected="false">Published</button>
+          </div>
+
+          <div id="posts-body"></div>
+        </div>
+      </section>
+
+      <!-- Comment moderation -->
+      <section class="view" id="view-comments" hidden>
+        <div class="wrap">
+          <div class="page-head">
+            <div>
+              <h1 class="page-head__h">Comments</h1>
+              <p class="page-head__sub">
+                Comments appear the moment someone writes them. This is where you take them down.
+              </p>
+            </div>
+            <button type="button" class="btn" id="comments-refresh">Refresh</button>
+          </div>
+          <div id="comments-body"></div>
+        </div>
+      </section>
+
+      <!-- Editor -->
+      <section class="view view--editor" id="view-editor" hidden>
+        <div id="editor-root"></div>
+      </section>
+    </main>
+
+    <div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+
+    <noscript>
+      <p style="padding: 16px">
+        The writing desk needs JavaScript. The public blog does not — it is only this editor.
+      </p>
+    </noscript>
+  </body>
+</html>

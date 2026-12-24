@@ -198,6 +198,21 @@ contract had no route for it.
 Includes drafts in the list. Honoured **only** for an authenticated caller —
 anonymous requests always get published posts regardless of this parameter.
 
+
+### `GET /media/:id` and `GET /media/:id/thumb`
+Public. Serve media **by id alone**, because post blocks carry only `media_id`
+and never the stored filename — a client rendering a block cannot build the
+canonical `/media/:id/:filename` URL. Same bytes, same caching. `/thumb` falls
+back to the full file when there is no thumbnail (PDFs, documents).
+
+The named form stays canonical for covers and direct links. Blocks use the
+id-only form.
+
+### `hearted` on `GET /api/posts/:slug`
+Boolean: whether **this** visitor has already hearted the post, resolved from
+the `vt` cookie. Without it the reader has to guess from `localStorage`, which
+is wrong on a second device.
+
 ### `GET /`
 A plain service banner. Exists because this URL gets pasted into a browser to
 check whether the tunnel is up.

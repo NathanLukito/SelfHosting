@@ -691,7 +691,18 @@ def register_routes(app: Flask) -> None:
         # slug should not be discoverable by probing.
         if row["published_at"] is None and current_user() is None:
             raise ApiError(404, "not_found", "That post does not exist.")
-        return jsonify(post_full(row))
+        out = post_full(row)
+        # Whether THIS visitor has already hearted it. Without this the reader
+        # has to guess from localStorage, which is wrong on a second device.
+        token = visitor_token()
+        out["hearted"] = bool(
+            token
+            and query_one(
+                "SELECT 1 FROM hearts WHERE post_id = ? AND visitor_token = ?",
+                (row["id"], token),
+            )
+        )
+        return jsonify(out)
 
     @app.post("/api/posts")
     @require_auth
@@ -1082,6 +1093,16 @@ def register_routes(app: Flask) -> None:
     @app.get("/media/<int:media_id>/<path:filename>")
     def serve_media(media_id: int, filename: str):
         return media_lib.serve(media_id, filename)
+
+    # Post blocks carry only `media_id`, so clients need a URL they can build
+    # from an id alone. Same bytes, same caching, no filename required.
+    @app.get("/media/<int:media_id>")
+    def serve_media_by_id(media_id: int):
+        return media_lib.serve_canonical(media_id, "full")
+
+    @app.get("/media/<int:media_id>/thumb")
+    def serve_media_thumb(media_id: int):
+        return media_lib.serve_canonical(media_id, "thumb")
 
     # --------------------------------------------------------- fallback ----
 
