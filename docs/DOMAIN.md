@@ -313,3 +313,19 @@ Four edits and three settings:
 | phone | `sv restart backend` to pick up the new `.env` |
 
 Then run the verification ladder at the end of `docs/DEPLOY.md`.
+
+## The CNAME file is held back deliberately
+
+`frontend/CNAME.pending` contains `www.nathanspersonal.win`. It is **not**
+published yet, and that is on purpose: a `CNAME` file in the Pages artifact
+makes Pages redirect to that hostname, so publishing it before the domain
+resolves would make the site unreachable at the `github.io` address too.
+
+Once `nathanspersonal.win` is registered and its DNS records exist:
+
+```
+git mv frontend/CNAME.pending frontend/CNAME
+```
+
+Commit, push to `main`, then set the custom domain in Settings → Pages and
+enforce HTTPS.
