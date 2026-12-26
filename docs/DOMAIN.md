@@ -29,7 +29,7 @@ Browsers decide whether to send a cookie on a cross-origin request using
 **site**, not origin. "Site" means the registrable domain: the name you buy plus
 its TLD. So:
 
-- `www.example.com` → `api.example.com` is **cross-origin but same-site**, so a
+- `www.nathanspersonal.win` → `api.nathanspersonal.win` is **cross-origin but same-site**, so a
   `SameSite=Lax` cookie is sent. This is the arrangement we want.
 - `nathanlukito.github.io` → `x.trycloudflare.com` is **cross-site**, so the
   cookie has to be declared `SameSite=None; Secure` — a third-party cookie.
@@ -173,11 +173,11 @@ name is effectively permanent per the trap above.
 
 ## 4. DNS records to create
 
-Do this once, after the zone is on Cloudflare. Replace `example.com` with the
+Do this once, after the zone is on Cloudflare. Replace `nathanspersonal.win` with the
 real domain, and confirm the GitHub username — `nathanlukito`, per the old Pages
 URL — before pasting anything.
 
-The canonical site address is **`www.example.com`**; the apex redirects to it.
+The canonical site address is **`www.nathanspersonal.win`**; the apex redirects to it.
 
 | Type | Name | Value | Proxy | Created by |
 |---|---|---|---|---|
@@ -192,7 +192,7 @@ Notes:
 
 - The `CNAME` target is `nathanlukito.github.io` — the user site, **with no repo
   path**. Pages works out which repository to serve from the custom domain
-  setting. This is a project repo, so `www.example.com/` ends up serving what is
+  setting. This is a project repo, so `www.nathanspersonal.win/` ends up serving what is
   currently at `nathanlukito.github.io/SelfHosting/`.
 - Create all four apex `A` records. GitHub rotates between them; three out of
   four gives you a site that works most of the time, which is harder to diagnose
@@ -250,7 +250,7 @@ GitHub Pages needs a file called `CNAME` at the root of the published site,
 containing the custom domain and nothing else:
 
 ```
-www.example.com
+www.nathanspersonal.win
 ```
 
 One line. No `https://`, no trailing slash, no blank second line.
@@ -303,13 +303,13 @@ Four edits and three settings:
 
 | Where | Change |
 |---|---|
-| `frontend/shared/config.js` | `HOSTS.prod` → `https://api.example.com` |
-| `frontend/CNAME` | new file, one line: `www.example.com` |
-| phone `backend/.env` | `CORS_ORIGINS` → `https://www.example.com,https://example.com` — the *frontend* origins, not the API's |
-| phone `backend/.env` | `COOKIE_DOMAIN` → `.example.com` — leading dot, so `vt` is sent to `api.` too |
+| `frontend/shared/config.js` | `HOSTS.prod` → `https://api.nathanspersonal.win` |
+| `frontend/CNAME` | new file, one line: `www.nathanspersonal.win` |
+| phone `backend/.env` | `CORS_ORIGINS` → `https://www.nathanspersonal.win,https://nathanspersonal.win` — the *frontend* origins, not the API's |
+| phone `backend/.env` | `COOKIE_DOMAIN` → `.nathanspersonal.win` — leading dot, so `vt` is sent to `api.` too |
 | phone `backend/.env` | `COOKIE_SECURE` → `true` |
-| Cloudflare | `cloudflared tunnel route dns phone-api api.example.com` |
-| GitHub → Settings → Pages | custom domain `www.example.com`, then Enforce HTTPS |
+| Cloudflare | `cloudflared tunnel route dns phone-api api.nathanspersonal.win` |
+| GitHub → Settings → Pages | custom domain `www.nathanspersonal.win`, then Enforce HTTPS |
 | phone | `sv restart backend` to pick up the new `.env` |
 
 Then run the verification ladder at the end of `docs/DEPLOY.md`.

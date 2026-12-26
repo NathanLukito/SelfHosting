@@ -5,10 +5,10 @@
 ```
 visitor's browser
    │
-   ├─ HTML/CSS/JS  ──────────────►  GitHub Pages   (www.example.com)
+   ├─ HTML/CSS/JS  ──────────────►  GitHub Pages   (www.nathanspersonal.win)
    │                                 static, free, always up
    │
-   └─ fetch() JSON + media ───────►  Cloudflare Tunnel  (api.example.com)
+   └─ fetch() JSON + media ───────►  Cloudflare Tunnel  (api.nathanspersonal.win)
                                         │
                                         └─► phone, Termux
                                               waitress → Flask → SQLite

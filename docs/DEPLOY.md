@@ -25,7 +25,7 @@ Connect:
 ssh -p 8022 u0_a358@100.123.238.12
 ```
 
-Replace `example.com` throughout with the real domain from `docs/DOMAIN.md`.
+Replace `nathanspersonal.win` throughout with the real domain from `docs/DOMAIN.md`.
 The phone steps (1 and 2) work without a domain. Step 3 needs one.
 
 ---
@@ -173,8 +173,8 @@ What each key needs:
 | `ADMIN_PASSWORD_HASH` | the whole `$argon2id$...` string. **No quotes** — it contains `$` |
 | `JWT_SECRET` | the first generated token |
 | `IP_HASH_SALT` | the second generated token |
-| `CORS_ORIGINS` | `https://www.example.com,https://example.com` — comma-separated, exact origins, no trailing slash |
-| `COOKIE_DOMAIN` | `.example.com` — leading dot |
+| `CORS_ORIGINS` | `https://www.nathanspersonal.win,https://nathanspersonal.win` — comma-separated, exact origins, no trailing slash |
+| `COOKIE_DOMAIN` | `.nathanspersonal.win` — leading dot |
 | `COOKIE_SECURE` | `true` |
 | `DB_PATH` | leave empty (defaults to `backend/blog.db`) |
 | `MEDIA_ROOT` | leave empty (defaults to `backend/media`) |
@@ -435,7 +435,7 @@ cloudflared tunnel list
 ### 3.4 Route the hostname
 
 ```
-cloudflared tunnel route dns phone-api api.example.com
+cloudflared tunnel route dns phone-api api.nathanspersonal.win
 ```
 
 This creates the proxied `CNAME` for you. Check the Cloudflare DNS tab: `api`
@@ -452,7 +452,7 @@ tunnel: phone-api
 credentials-file: /data/data/com.termux/files/home/.cloudflared/UUID_HERE.json
 no-autoupdate: true
 ingress:
-  - hostname: api.example.com
+  - hostname: api.nathanspersonal.win
     service: http://127.0.0.1:5000
   - service: http_status:404
 EOF
@@ -462,7 +462,7 @@ EOF
 nano ~/.cloudflared/config.yml
 ```
 
-Replace `UUID_HERE` with the UUID from 3.3 and `example.com` with the real
+Replace `UUID_HERE` with the UUID from 3.3 and `nathanspersonal.win` with the real
 domain.
 
 The catch-all `http_status:404` rule at the end is required — `cloudflared`
@@ -522,10 +522,10 @@ All in the repo's web UI.
 
 1. **Settings → Pages → Build and deployment → Source: GitHub Actions.** Not
    "Deploy from a branch". The workflow deploys nothing until this is set.
-2. Commit `frontend/CNAME` containing one line: `www.example.com`. This is a
+2. Commit `frontend/CNAME` containing one line: `www.nathanspersonal.win`. This is a
    frontend-directory task — see the `CNAME` section of `docs/DOMAIN.md` for why
    the repo setting alone is not enough when deploying from Actions.
-3. **Settings → Pages → Custom domain:** `www.example.com`, then Save. GitHub
+3. **Settings → Pages → Custom domain:** `www.nathanspersonal.win`, then Save. GitHub
    runs a DNS check; it passes once the grey-cloud records from section 4 of
    `docs/DOMAIN.md` have propagated.
 4. Wait for "certificate provisioning" to finish — usually minutes, occasionally
@@ -565,13 +565,13 @@ curl -s --max-time 5 http://100.123.238.12:5000/api/health
 **From the PC — does the tunnel carry the API?**
 
 ```
-curl -s https://api.example.com/api/health
+curl -s https://api.nathanspersonal.win/api/health
 ```
 
 **From the PC — is the tunnel actually Cloudflare, not something else?**
 
 ```
-curl -sI https://api.example.com/api/health
+curl -sI https://api.nathanspersonal.win/api/health
 ```
 
 Expect a `server: cloudflare` header and a `cf-ray` header.
@@ -579,7 +579,7 @@ Expect a `server: cloudflare` header and a `cf-ray` header.
 **From the PC — is the Pages site up on the real domain?**
 
 ```
-curl -sI https://www.example.com/
+curl -sI https://www.nathanspersonal.win/
 ```
 
 Expect `HTTP/2 200` and `server: GitHub.com`. `server: cloudflare` here means
@@ -588,38 +588,38 @@ the `www` record is proxied — go fix the grey cloud.
 **From the PC — does the apex redirect to www?**
 
 ```
-curl -sI https://example.com/
+curl -sI https://nathanspersonal.win/
 ```
 
-Expect a `301` with `location: https://www.example.com/`.
+Expect a `301` with `location: https://www.nathanspersonal.win/`.
 
 **From the PC — does CORS preflight pass?** This is the check that catches the
 most common post-launch failure, because a failed preflight means no route ever
 runs and the browser console shows only a generic CORS message:
 
 ```
-curl -si -X OPTIONS https://api.example.com/api/posts -H "Origin: https://www.example.com" -H "Access-Control-Request-Method: GET"
+curl -si -X OPTIONS https://api.nathanspersonal.win/api/posts -H "Origin: https://www.nathanspersonal.win" -H "Access-Control-Request-Method: GET"
 ```
 
-Expect `204`, plus `access-control-allow-origin: https://www.example.com`
+Expect `204`, plus `access-control-allow-origin: https://www.nathanspersonal.win`
 echoed exactly (never `*`) and `access-control-allow-credentials: true`.
 
 **From the PC — is the visitor cookie scoped to the parent domain?**
 
 ```
-curl -si https://api.example.com/api/posts | grep -i set-cookie
+curl -si https://api.nathanspersonal.win/api/posts | grep -i set-cookie
 ```
 
-Expect `vt=...; Domain=.example.com; Path=/; HttpOnly; Secure; SameSite=Lax`.
-If `Domain` is missing or shows `api.example.com`, `COOKIE_DOMAIN` in `.env` is
+Expect `vt=...; Domain=.nathanspersonal.win; Path=/; HttpOnly; Secure; SameSite=Lax`.
+If `Domain` is missing or shows `api.nathanspersonal.win`, `COOKIE_DOMAIN` in `.env` is
 wrong and hearts will not work from the Pages site.
 
-**In a browser — the real thing.** Open `https://www.example.com/`:
+**In a browser — the real thing.** Open `https://www.nathanspersonal.win/`:
 
 - The dashboard loads and telemetry values tick in amber. Static values mean the
   API is unreachable and the UI is in its offline state.
 - DevTools → Console: no CORS errors, no mixed-content warnings.
-- DevTools → Application → Cookies: `vt` is listed under `.example.com`.
+- DevTools → Application → Cookies: `vt` is listed under `.nathanspersonal.win`.
 - Heart a post, reload: the heart stays filled. That proves the cookie round-trip
   end to end, which is the thing the whole domain exercise was for.
 - Log in at `/admin/`, publish a draft, and confirm it appears on the dashboard.
