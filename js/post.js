@@ -29,7 +29,7 @@ function stateOnly(node) {
 function missingSlug() {
   const back = el("a.btn", { href: "index.html", text: "Browse the posts" });
   stateOnly(emptyState("No post chosen", "This page needs a post to show. Pick one from the list.", back));
-  document.title = "Post not found — Cupboard";
+  document.title = "Post not found — Portmanteaus & Ponderings";
 }
 
 async function fireView(id) {
@@ -41,7 +41,7 @@ async function fireView(id) {
 }
 
 function renderPost(post) {
-  document.title = `${post.title || "Untitled"} — Cupboard`;
+  document.title = `${post.title || "Untitled"} — Portmanteaus & Ponderings`;
   const desc = document.querySelector('meta[name="description"]');
   if (desc && post.summary) desc.setAttribute("content", post.summary);
 
@@ -106,7 +106,7 @@ async function load() {
           browse
         )
       );
-      document.title = "Post not found — Cupboard";
+      document.title = "Post not found — Portmanteaus & Ponderings";
       return;
     }
     stateOnly(
