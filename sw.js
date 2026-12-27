@@ -7,7 +7,7 @@
 // Bump VERSION on any change to the shell. The old cache is deleted on
 // activate, so a deploy never leaves a visitor on a half-old set of files.
 
-const VERSION = "v5";
+const VERSION = "v6";
 const SHELL = `shell-${VERSION}`;
 const CONTENT = `content-${VERSION}`;
 const MEDIA = `media-${VERSION}`;
