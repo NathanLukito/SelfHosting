@@ -11,6 +11,7 @@ import { renderBlocks } from "./lib/blocks.js";
 import { mountHeart, mountComments } from "./lib/engagement.js";
 import "./pwa.js";
 import { mountSignup, signupBox } from "./lib/signup.js";
+import { readingProgress } from "./lib/motion.js";
 
 applyStoredTheme();
 mountThemeToggle($("#theme-slot"));
@@ -86,6 +87,8 @@ function renderPost(post) {
   mountHeart(heartSlot, post, live);
   mountSignup(form);
   mountComments(talk, post, live);
+
+  readingProgress(document.getElementById("main"));
 
   if (post.id !== undefined && post.id !== null) fireView(post.id);
 }

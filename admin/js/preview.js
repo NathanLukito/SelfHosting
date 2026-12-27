@@ -11,6 +11,7 @@ import { el, esc, icon, iconBtn, fmtBytes } from "./dom.js";
 import { sanitizeInline } from "./richtext.js";
 import { mediaUrl, mediaInfo } from "./media.js";
 import { embedSrc, providerName } from "./video.js";
+import { renderBlock as publicRenderBlock } from "../../js/lib/blocks.js";
 
 function placeholder(text) {
   return el("div.r-missing", {}, [el("span", { html: icon("image") }), el("span", { text })]);
@@ -182,14 +183,16 @@ function hostOf(href) {
 }
 
 /** Render one block. Unknown types render as nothing, per docs/API.md. */
+/**
+ * Preview a block with the SAME renderer the published page uses.
+ *
+ * This file used to carry a second implementation of every block type, which
+ * meant a design could look one way in the editor and another once published.
+ * Delegating removes that whole class of bug: what you see here is literally
+ * the markup that ships, styled by the same read.css.
+ */
 export function renderBlock(block) {
-  const fn = renderers[block && block.type];
-  if (!fn) return null;
-  try {
-    return fn(block);
-  } catch {
-    return null;
-  }
+  return publicRenderBlock(block);
 }
 
 /** Render the whole post body into a fragment. */
@@ -215,10 +218,14 @@ export function renderPost(post) {
         )
       : null,
   ]);
-  const body = el("div.r-body");
-  body.append(renderBlocks(post.blocks));
-  if (!body.firstChild) {
-    body.append(el("p.r-empty", { text: "Nothing in the body yet. Add a block and it shows up here." }));
+  // .prose/.body are the published page's own wrappers, so the measure,
+  // the drop cap and every data-design rule apply exactly as they will live.
+  const body = el("div.r-body.prose", {}, [el("div.body")]);
+  body.firstChild.append(renderBlocks(post.blocks));
+  if (!body.firstChild.firstChild) {
+    body.firstChild.append(
+      el("p.r-empty", { text: "Nothing in the body yet. Add a block and it shows up here." }),
+    );
   }
   return el("article.reader", {}, [head, body]);
 }

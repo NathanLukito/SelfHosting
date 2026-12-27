@@ -630,3 +630,33 @@
   background: color-mix(in srgb, var(--highlight) 86%, var(--text));
   border-color: color-mix(in srgb, var(--highlight) 86%, var(--text));
 }
+
+/* ---- arrival ----------------------------------------------------------
+   Entries fade up as you reach them. Small distance, short duration: it
+   should register as the page keeping up with you, not as an effect. */
+.will-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.will-reveal.is-in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 460ms var(--ease), transform 460ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .will-reveal,
+  .will-reveal.is-in {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Filter pills lift slightly, so the row feels like controls not labels. */
+.filter {
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.filter:hover {
+  transform: translateY(-1px);
+}

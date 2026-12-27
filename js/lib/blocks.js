@@ -8,6 +8,7 @@
 
 import { MEDIA_BASE } from "../../shared/config.js";
 import { el, append, icon, ICONS, reducedMotion } from "./dom.js";
+import { designOf } from "../../shared/designs.js";
 
 /**
  * Every media path the API returns is relative (`/media/31/cover.webp`), and a
@@ -229,7 +230,10 @@ function cardImage(src) {
 
 function card(b) {
   const variant = b.variant === "feature" ? "feature" : "plain";
-  const src = variant === "feature" ? mediaUrl(b.media_id) : null;
+  // The image is included whenever one is attached and CSS decides whether to
+  // show it, because `split` and `overlay` need it too. Withholding it here
+  // would make those designs silently fall back to a plain box.
+  const src = mediaUrl(b.media_id);
   const inner = el(
     "div.card__in",
     {},
@@ -417,7 +421,16 @@ export function renderBlock(block) {
   const fn = RENDERERS[block.type];
   if (!fn) return null;
   try {
-    return fn(block);
+    const node = fn(block);
+    if (!node) return null;
+    // The chosen design is an attribute, never different markup: that is what
+    // keeps the editor's preview and the published post identical.
+    const design = designOf(block);
+    if (design) {
+      node.dataset.design = design;
+      node.dataset.block = block.type;
+    }
+    return node;
   } catch {
     // A single malformed block must not take the whole post down.
     return null;
