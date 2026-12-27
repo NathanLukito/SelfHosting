@@ -37,9 +37,18 @@ which takes the API down (the static blog stays up and shows an offline state).
 `termux-wake-lock` is now held, but the Android battery-optimisation exemption
 for Termux still needs to be granted by hand.
 
-**Security, outstanding:** the `cloud` rclone service binds `:8080` on ALL
-interfaces instead of 127.0.0.1, and its WebDAV password sits in plaintext in
-its run script and has been exposed. Rotate it; `sv-disable cloud` if unused.
+**Security, resolved 27 Dec 2026:**
+- The `cloud` rclone WebDAV service was reachable on the wifi with a plaintext,
+  exposed password. It is now stopped and `sv-disable`d (a `down` file exists in
+  its service dir). Port 8080 is closed. If it is ever re-enabled, rotate the
+  password first and bind it to `127.0.0.1`.
+- SSH is now **key-only**: `PasswordAuthentication no` in `sshd_config`, with a
+  backup at `sshd_config.bak.before-keyonly`. The PC's ed25519 key is in
+  `~/.ssh/authorized_keys`. Recovery path if the key is lost is physical access
+  to the phone.
+- Verified from the LAN: only 8022 (ssh, key-only) is reachable. Ports 5000
+  (backend), 8080 (rclone) and 3923 (copyparty) are all closed. The backend is
+  reachable only through the Cloudflare Tunnel.
 
 ## The PC (Windows, user folder `C:\Users\table`)
 - SSH client with a saved "Phone server" connection (host `100.123.238.12`, port `8022`, user `u0_a358`).
