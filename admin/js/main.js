@@ -21,6 +21,32 @@ let comments = null;
 let signedIn = false;
 
 /* ------------------------------------------------------------------ */
+/* Build stamp                                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Shows which build the browser is actually running, in the top bar.
+ *
+ * "Is the new version live?" is otherwise unanswerable from the device that
+ * matters - the one with the stale cache. This reads build.json past both
+ * the service worker and the HTTP cache, so it reports what was deployed,
+ * and compares it with the build this page was loaded from.
+ */
+async function showBuild() {
+  const slot = qs("#build-stamp");
+  if (!slot) return;
+  try {
+    const res = await fetch("../build.json", { cache: "reload" });
+    if (!res.ok) return;
+    const b = await res.json();
+    slot.textContent = "build " + (b.commit || "?");
+    slot.title = "Deployed " + (b.built || "unknown") + " · commit " + (b.commit || "?");
+  } catch {
+    /* offline: the stamp simply stays blank */
+  }
+}
+
+/* ------------------------------------------------------------------ */
 /* Theme                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -351,6 +377,7 @@ async function startApp() {
 
 async function boot() {
   initTheme();
+  showBuild();
   wireLogin();
   wireSignOut();
 

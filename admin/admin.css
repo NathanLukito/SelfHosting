@@ -1113,3 +1113,17 @@ body {
 .topbar__link--out:hover {
   color: var(--accent);
 }
+
+/* Which build this browser is actually running. Small on purpose: it is a
+   diagnostic, not information the writer needs while writing. */
+.buildstamp {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .buildstamp {
+    display: none;
+  }
+}
