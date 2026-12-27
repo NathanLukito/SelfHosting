@@ -164,3 +164,17 @@ CREATE TABLE IF NOT EXISTS meta (
   key   TEXT PRIMARY KEY,
   value TEXT
 );
+
+-- ---------------------------------------------------------- subscribers ----
+
+-- Newsletter sign-ups from the footer and the end of each post. Email is the
+-- only thing stored; the IP hash exists purely to rate-limit the form.
+CREATE TABLE IF NOT EXISTS subscribers (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  email      TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  ip_hash    TEXT,
+  created_at TEXT NOT NULL,
+  deleted_at TEXT
+);
+
+CREATE INDEX IF NOT EXISTS idx_subscribers_created ON subscribers (created_at DESC);

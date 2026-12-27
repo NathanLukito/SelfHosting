@@ -248,3 +248,19 @@ over the full image anywhere a thumbnail will do — every byte leaves the phone
   generated.
 - **The login limiter clears on success**, so the blogger is never locked out by
   someone else guessing from the same address.
+
+## Newsletter
+
+### `POST /api/subscribe`
+Body `{"email", "website"}`. Stores an address and nothing else. Returns `201
+{"subscribed": true}`.
+
+Deliberately returns the same `201` whether or not the address was already on
+the list — anything else would turn the form into a way to test whether a given
+person reads this blog. Honeypot `website` silently `204`s. Rate limited to 5
+sign-ups per hour per hashed IP. `422 bad_email` for input that cannot be an
+address.
+
+### `GET /api/subscribers` **[auth]**
+`{"items": [{"id", "email", "created_at"}], "total": n}`, newest first, capped
+at 500. There is no send mechanism yet — this is the list, not a mailer.

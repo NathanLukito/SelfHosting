@@ -36,7 +36,7 @@ from auth import (
     require_auth,
     visitor_token,
 )
-from db import execute, get_db, iso, query_all, query_one
+from db import execute, get_db, iso, iso_ago, query_all, query_one
 from errors import ApiError, error_response
 from sanitize import safe_url, sanitize_html, strip_tags
 
@@ -987,6 +987,68 @@ def register_routes(app: Flask) -> None:
         return (
             jsonify({"id": comment_id, "name": name, "body": text, "created_at": now}),
             201,
+        )
+
+    # ------------------------------------------------------- newsletter ----
+
+    @app.post("/api/subscribe")
+    def subscribe():
+        """Newsletter sign-up. Stores an address and nothing else.
+
+        Deliberately tells the caller nothing about whether an address was
+        already on the list - that would turn the form into a way to test
+        whether a given person reads this blog.
+        """
+        body = json_body()
+
+        honeypot = body.get("website")
+        if isinstance(honeypot, str) and honeypot.strip():
+            return "", 204
+
+        email = text_field(body.get("email"), 254)
+        # Not a full RFC check on purpose: the only thing worth rejecting here
+        # is input that cannot possibly be an address.
+        if len(email) < 5 or email.count("@") != 1 or "." not in email.split("@")[-1]:
+            raise ApiError(422, "bad_email", "That does not look like an email address.")
+        if any(c.isspace() for c in email):
+            raise ApiError(422, "bad_email", "That does not look like an email address.")
+
+        ip = hash_ip()
+        recent = query_one(
+            "SELECT COUNT(*) AS n FROM subscribers WHERE ip_hash = ? AND created_at >= ?",
+            (ip, iso_ago(minutes=60)),
+        )
+        if recent and recent["n"] >= 5:
+            raise ApiError(
+                429,
+                "rate_limited",
+                "That is a lot of sign-ups from one place. Try again in an hour.",
+                retry_after=3600,
+            )
+
+        execute(
+            "INSERT INTO subscribers (email, ip_hash, created_at) VALUES (?, ?, ?) "
+            "ON CONFLICT(email) DO UPDATE SET deleted_at = NULL",
+            (email, ip, iso()),
+        )
+        get_db().commit()
+        return jsonify({"subscribed": True}), 201
+
+    @app.get("/api/subscribers")
+    @require_auth
+    def list_subscribers():
+        rows = query_all(
+            "SELECT id, email, created_at FROM subscribers WHERE deleted_at IS NULL "
+            "ORDER BY created_at DESC LIMIT 500"
+        )
+        return jsonify(
+            {
+                "items": [
+                    {"id": r["id"], "email": r["email"], "created_at": r["created_at"]}
+                    for r in rows
+                ],
+                "total": len(rows),
+            }
         )
 
     @app.delete("/api/comments/<int:comment_id>")

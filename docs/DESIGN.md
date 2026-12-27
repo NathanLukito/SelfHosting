@@ -1,99 +1,87 @@
 # Design contract
 
-Every agent building UI follows this. Do not invent tokens, fonts, or colors
-outside it. If something is missing, ask the supervisor rather than improvising.
+Warm editorial minimalism. The site should read as a publication, not a
+product. Everything here is binding; if something is missing, ask rather than
+improvise.
 
-## The concept
+Supersedes the earlier "instrument console" direction. The dashboard still
+exists at `dashboard.html`, but it is now a back room, not the front page.
 
-This blog is served from an old Android phone in a cupboard, over a tunnel. That
-is the identity. The site knows where it lives and says so: the dashboard is a
-**status console for a server you could hold in your hand**, and the reading view
-is a quiet room with none of that visible.
+## The idea
 
-Two modes, deliberately different:
+A digital magazine about technology and AI: paper, ink, and one muted accent.
+Hierarchy comes from **type and whitespace**, never from boxes, shadows or
+colour. If a thing needs separating, use a 1px rule.
 
-- **Console** (dashboard, index, admin) — dense, instrumented, alive. Real
-  telemetry, not decorative animation.
-- **Page** (reading a post) — calm, typographic, almost no chrome. The post is
-  the only thing on screen that matters.
+Three surfaces, deliberately different:
 
-Never let console styling leak into the reading view.
+- **Front page** — a featured lead, then a ruled feed. Generous, unhurried.
+- **Article** — a single column at a 65ch measure. The piece and nothing else.
+- **Dashboard / writing desk** — functional. Dense is fine here, and only here.
 
-## Color
+## Colour
 
-Cold graphite, like instrument housing rather than black. Two accents, and each
-one *means* something — never use them decoratively.
-
-| Token | Hex | Use |
+| Token | Light | Use |
 |---|---|---|
-| `--bg` | `#131820` | Page base |
-| `--surface` | `#1A212B` | Raised panels, inputs |
-| `--surface-2` | `#222B38` | Hover, nested panels |
-| `--line` | `#2E3947` | Hairlines, borders |
-| `--text` | `#E8EDF2` | Primary text |
-| `--muted` | `#8E9BAB` | Secondary text, meta |
-| `--accent` | `#4C8DFF` | Interactive: links, focus, buttons, active state |
-| `--live` | `#FFB020` | **Reserved for genuinely live telemetry only** |
+| `--bg` | `#faf9f6` | Warm paper |
+| `--surface` | `#ffffff` | Raised panels, inputs |
+| `--surface-2` | `#f3f1ec` | Code blocks, hover |
+| `--line` | `#e5e7eb` | Hairline rules — the main structural device |
+| `--text` | `#1a1a1a` | Deep charcoal, never `#000` |
+| `--muted` | `#6b6861` | Secondary text |
+| `--accent` | `#2d5a27` | Forest green. Links, focus, interactive state only |
 
-`--live` is the rule that keeps this from looking generic. Amber appears only
-where a value is actually updating from the phone right now — uptime ticking,
-battery, request counter, tunnel state. If it is not live data, it is not amber.
+Dark mode is a real mode, not an inversion: warm near-black `#14130f` so the
+paper feeling survives, with the accent lifted to `#8fc47f` to clear 4.5:1.
 
-Light mode is a real requirement, not an afterthought. Same tokens, redefined
-under `:root[data-theme="light"]` and the `prefers-color-scheme` media query.
-The reading view especially must be comfortable in light mode.
+**The accent is never decorative.** It marks something you can act on.
 
 ## Type
 
-Three families, each with a job. Load from Google Fonts.
+- **Newsreader** — headlines, drop caps, pull quotes. Expressive, high contrast.
+- **Inter** — UI, navigation, and body copy. Hyper-legible at small sizes.
+- **JetBrains Mono** — code and telemetry figures only.
 
-- **Archivo** — all UI, navigation, dashboard, headings. Grotesque, slightly
-  technical, not a default.
-- **Newsreader** — post body text only. Screen-optimized serif, generous
-  line-height, built for long reading.
-- **JetBrains Mono** — numeric telemetry values only. Not labels, not meta
-  strings, not captions. Only numbers that come off the phone.
-
-Scale: 0.8125 / 0.9375 / 1.0625 / 1.25 / 1.5 / 2 / 2.75 rem.
-Post body is 1.125rem with `line-height: 1.75` and a measure of **66ch**.
+Article body: **1.1875rem / 1.75 / 65ch**. Headlines set tight
+(`-0.025em`, `line-height: 1.05`); body set loose. That contrast is the whole
+typographic idea.
 
 ## Banned patterns
 
 These read as templated. Do not ship them:
 
-- ALL-CAPS tracked-out eyebrow labels above headings
-- Meta strings joined with middle dots (`A · B · C`)
+- Generic SaaS cards — identical rounded boxes with a soft grey shadow
+- Drop shadows of any kind, and neon or gradient fills
+- Cluttered sidebars
+- ALL-CAPS tracked-out eyebrow labels
+- Meta strings joined with middle dots (`A · B · C`) — use a real separator element
 - `→` appended to button or link text
-- Identical rounded cards with the same soft grey shadow on everything
-- Accenting one word in a headline in a different color
-- Fade-and-slide-up entrance animation on every section
-- Monospace for decoration — see the Type rule above
+- Accenting one word of a headline in a different colour
+- Fade-and-slide-up entrances on every section
 - Numbered markers (01 / 02 / 03) unless the content is genuinely a sequence
 
 ## Motion
 
-Motion answers an action or shows live data changing. It does not decorate.
+Motion answers an action or shows live data changing. One orchestrated reveal
+on page load (the lead), and nothing else unprompted. Hover may scale an image
+by 2–3% or draw an underline; that is the ceiling.
 
-Allowed: one orchestrated page-load reveal on the dashboard; state changes
-(opening, saving, hearting); live telemetry updating in place.
-
-Everything respects `@media (prefers-reduced-motion: reduce)` — under reduced
-motion, live values still update, they just do not animate between states.
+Everything respects `prefers-reduced-motion: reduce`.
 
 ## Quality floor
 
 Non-negotiable, every view:
 
-- **Mobile-first.** Design at 360px, enhance upward. Breakpoints 600 / 900 / 1200.
-- Visible keyboard focus everywhere (`:focus-visible`, 2px `--accent` ring)
+- **Mobile-first.** Design at 360px, enhance upward. Breakpoints 720 / 900 / 1200.
+- Visible keyboard focus everywhere (`:focus-visible`, 2px accent ring)
 - Text contrast ≥ 4.5:1 in both themes
 - 44px minimum touch targets
-- No horizontal page scroll at any width, 16px side gutter minimum
-- Works with JavaScript slow or the API down — show a real empty/offline state,
-  never a permanently spinning skeleton
+- No horizontal page scroll at any width
+- Works when the API is down — a written offline state, never a spinner that
+  never resolves
 
 ## Voice
 
-Plain, active, specific. Buttons say what happens: "Publish", not "Submit", and
-the toast afterward says "Published". Errors say what broke and what to do next.
-Empty states invite an action. No filler, sentence case.
+Plain, active, specific. Buttons say what happens: "Subscribe", and the message
+afterwards says "Subscribed". Errors say what broke and what to do next. Empty
+states invite an action. No filler, sentence case.

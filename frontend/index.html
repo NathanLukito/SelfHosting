@@ -4,11 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Portmanteaus &amp; Ponderings</title>
-    <meta name="description" content="Posts by Ren Hong." />
-    <meta name="color-scheme" content="dark light" />
-    <link rel="stylesheet" href="styles/console.css" />
+    <meta
+      name="description"
+      content="Writing on technology and artificial intelligence by Ren Hong."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="styles/editorial.css" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#131820" />
+    <meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
     <link rel="apple-touch-icon" href="icons/blog-apple-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="P&amp;P" />
@@ -24,50 +28,113 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <header class="topbar">
-      <div class="wrap topbar__in">
-        <a class="mark" href="index.html"><b>Portmanteaus &amp; Ponderings</b></a>
-        <nav class="nav" aria-label="Site">
-          <a class="nav__a" href="dashboard.html">Dashboard</a>
-          <a class="nav__a nav__a--cta" href="admin/">Log in</a>
+    <header class="masthead" id="masthead">
+      <div class="wrap masthead__in">
+        <a class="logo" href="index.html">Portmanteaus &amp; Ponderings</a>
+        <nav class="masthead__nav" aria-label="Main">
+          <a class="navlink" href="index.html" aria-current="page">Latest</a>
+          <a class="navlink" href="dashboard.html">Dashboard</a>
+          <a class="navlink navlink--cta" href="admin/">Write</a>
+          <button class="iconbtn" id="search-btn" type="button" aria-expanded="false" aria-controls="search" aria-label="Search posts">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+            </svg>
+          </button>
           <span id="theme-slot"></span>
         </nav>
       </div>
+      <div class="search" id="search">
+        <div class="wrap search__in">
+          <input
+            class="search__field"
+            id="search-field"
+            type="search"
+            placeholder="Search posts"
+            autocomplete="off"
+            aria-label="Search posts by title, summary or tag"
+          />
+          <span class="search__count" id="search-count" role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </header>
 
-    <main id="main" class="wrap">
-      <div class="reveal">
-        <h1 class="vh">Posts</h1>
-        <div class="rig" id="rig" role="group" aria-label="Filter posts"></div>
+    <main id="main">
+      <div class="wrap">
+        <!-- Featured post -->
+        <section id="lead" aria-labelledby="lead-h">
+          <h1 class="vh" id="lead-h">Featured</h1>
+        </section>
 
-        <div class="feeds">
-          <section class="sec" aria-labelledby="trend-h">
-            <div class="sec__head">
-              <h2 id="trend-h">Trending</h2>
-              <p class="sec__note" id="trend-note"></p>
-            </div>
-            <div id="feed-trending"></div>
-          </section>
+        <!-- Feed -->
+        <section aria-labelledby="feed-h">
+          <div class="feedhead">
+            <h2 id="feed-h">Recent</h2>
+            <p class="feedhead__note" id="feed-note"></p>
+          </div>
+          <div class="filters" id="filters" role="group" aria-label="Filter by tag"></div>
+          <div id="feed"></div>
+        </section>
 
-          <section class="sec" aria-labelledby="recent-h">
-            <div class="sec__head">
-              <h2 id="recent-h">Recent</h2>
-              <p class="sec__note" id="recent-note"></p>
-            </div>
-            <div id="feed-recent"></div>
-          </section>
-        </div>
+        <!-- Newsletter -->
+        <section class="signup" aria-labelledby="signup-h">
+          <h2 class="signup__h" id="signup-h">Get new posts by email</h2>
+          <p class="signup__p">
+            Occasional writing on technology and AI. No tracking, no schedule, unsubscribe whenever.
+          </p>
+          <form class="signup__row" id="signup-form" novalidate>
+            <label class="vh" for="signup-email">Email address</label>
+            <input
+              class="signup__input"
+              id="signup-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            />
+            <!-- Honeypot: must stay empty. Hidden from people and assistive tech. -->
+            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button class="signup__btn" id="signup-btn" type="submit">Subscribe</button>
+          </form>
+          <p class="signup__msg" data-signup-msg role="status" aria-live="polite"></p>
+        </section>
 
         <p class="vh" id="feed-live" role="status" aria-live="polite"></p>
       </div>
 
       <noscript>
-        <div class="state state--offline noscript-state">
-          <h2>This page needs JavaScript</h2>
-          <p>The posts are fetched in the browser. Turn JavaScript on for this site and reload.</p>
+        <div class="wrap">
+          <div class="state state--offline">
+            <h2>This page needs JavaScript</h2>
+            <p>The posts are fetched in the browser. Turn JavaScript on for this site and reload.</p>
+          </div>
         </div>
       </noscript>
     </main>
+
+    <footer class="foot">
+      <div class="wrap foot__grid">
+        <div>
+          <a class="logo" href="index.html">Portmanteaus &amp; Ponderings</a>
+          <p class="signup__p" style="margin-top: var(--s3)">
+            Technology and artificial intelligence, written by Ren Hong.
+          </p>
+        </div>
+        <div>
+          <ul class="foot__links">
+            <li><a href="index.html">Latest</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+            <li><a href="admin/">Write</a></li>
+            <li><a href="https://github.com/NathanLukito/SelfHosting">GitHub</a></li>
+          </ul>
+          <p class="foot__legal">
+            &copy; <span id="year">2026</span> Ren Hong. Served from a phone.
+          </p>
+        </div>
+      </div>
+    </footer>
 
     <script type="module" src="js/home.js"></script>
   </body>
