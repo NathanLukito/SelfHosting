@@ -10,6 +10,7 @@ import { applyStoredTheme, mountThemeToggle } from "./lib/theme.js";
 import { mediaSrc } from "./lib/blocks.js";
 import "./pwa.js";
 import { mountSignup } from "./lib/signup.js";
+import { revealOnScroll } from "./lib/motion.js";
 
 const AUTHOR = "Ren Hong";
 
@@ -168,6 +169,7 @@ function drawFeed() {
 
   if (rest.length) {
     render(feedSlot, el("ul.feed", {}, rest.map(entry)));
+    revealOnScroll(feedSlot.querySelectorAll(".feed > li"));
     return;
   }
 

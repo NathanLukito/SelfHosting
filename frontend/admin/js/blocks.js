@@ -7,6 +7,7 @@ import { richText, htmlToText } from "./richtext.js";
 import { uploadMedia, precheck, mediaUrl, mediaInfo, listMedia, ACCEPT_IMAGE, ACCEPT_FILE } from "./media.js";
 import { parseVideoUrl, embedSrc, providerName } from "./video.js";
 import { renderBlock } from "./preview.js";
+import { designsFor, designOf } from "../../shared/designs.js";
 
 /* ------------------------------------------------------------------ */
 /* Catalogue                                                           */
@@ -947,7 +948,68 @@ function galleryThumb(item) {
  * Build the body of a block's editing panel.
  * ctx: { changed(), rerender(), setCover(mediaId) }
  */
+/* ------------------------------------------------------------------ */
+/* Design ideas                                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The design picker: one tile per treatment, each a real miniature of THIS
+ * block rendered with that design. Not an icon and not a mock-up - the same
+ * renderer and the same stylesheet the published page uses, shrunk. So what
+ * the tile shows is what gets published.
+ */
+function designPicker(block, ctx) {
+  const options = designsFor(block.type);
+  if (options.length < 2) return null;
+
+  const row = el("div.designs__row", { role: "group", "aria-label": "Design ideas" });
+  const host = el("div.designs", {}, [
+    el("div.designs__head", {}, [
+      el("span.designs__label", { text: "Design ideas" }),
+      el("span.designs__hint", { text: "Pick how this block looks" }),
+    ]),
+    row,
+  ]);
+
+  const paint = () => {
+    clear(row);
+    const now = designOf(block);
+    for (const opt of options) {
+      const stage = el("div.designs__stage", {}, [el("div.prose", {}, [el("div.body")])]);
+      let node = null;
+      try {
+        node = renderBlock({ ...block, design: opt.id });
+      } catch {
+        node = null;
+      }
+      const slot = stage.firstChild.firstChild;
+      slot.append(node || el("p.designs__blank", { text: opt.label }));
+
+      const btn = el(
+        "button.designs__opt",
+        {
+          type: "button",
+          "aria-pressed": String(now === opt.id),
+          title: opt.hint,
+        },
+        [stage, el("span.designs__name", { text: opt.label })],
+      );
+      btn.addEventListener("click", () => {
+        if (designOf(block) === opt.id) return;
+        block.design = opt.id;
+        ctx.changed();
+        paint();
+      });
+      row.append(btn);
+    }
+  };
+
+  paint();
+  host.paint = paint;
+  return host;
+}
+
 export function blockFields(block, ctx) {
   const fn = editors[block.type] || editors.paragraph;
-  return el("div.block__fields", {}, fn(block, ctx));
+  return el("div.block__fields", {}, [fn(block, ctx), designPicker(block, ctx)]);
 }

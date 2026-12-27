@@ -1267,3 +1267,89 @@ a.r-slide:hover {
     flex-basis: 48%;
   }
 }
+
+/* ---- design ideas ------------------------------------------------------
+   Tiles are live miniatures: the published renderer at a reduced scale, so
+   the writer is choosing from the real thing rather than an illustration. */
+.designs {
+  margin-top: var(--s4);
+  padding-top: var(--s4);
+  border-top: 1px dashed var(--line);
+}
+.designs__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+.designs__label {
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+.designs__hint {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+.designs__row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 148px;
+  gap: var(--s3);
+  overflow-x: auto;
+  padding-bottom: var(--s2);
+  scroll-snap-type: x proximity;
+}
+.designs__opt {
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s2);
+  min-height: 0;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  scroll-snap-align: start;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.designs__opt:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+.designs__opt[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.designs__stage {
+  position: relative;
+  height: 104px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  /* The miniature is the real markup at 34%; pointer-events off so a click
+     always lands on the tile, never on a link inside the preview. */
+  pointer-events: none;
+}
+.designs__stage > .prose {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 294%;              /* 100 / 0.34 */
+  transform: scale(0.34);
+  transform-origin: top left;
+  padding: 10px 12px;
+}
+.designs__blank {
+  padding: var(--s3);
+  font-size: 2rem;
+  color: var(--faint);
+}
+.designs__name {
+  font-size: var(--t-xs);
+  font-weight: 600;
+  color: var(--text);
+}
+.designs__opt[aria-pressed="true"] .designs__name {
+  color: var(--accent);
+}

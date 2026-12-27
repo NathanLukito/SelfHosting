@@ -345,8 +345,18 @@ def clean_blocks(value) -> list[dict]:
     cleaned = []
     for block in value[:MAX_BLOCKS]:
         result = clean_block(block)
-        if result is not None:
-            cleaned.append(result)
+        if result is None:
+            continue
+        # `design` is the named visual treatment the writer picked. The server
+        # does not own the list of designs - that lives in the frontend, and a
+        # new one must not need a backend deploy - so this only enforces that
+        # it is a short, safe slug and passes it through untouched.
+        design = block.get("design") if isinstance(block, dict) else None
+        if isinstance(design, str):
+            design = design.strip().lower()[:32]
+            if design and re.fullmatch(r"[a-z0-9-]+", design):
+                result["design"] = design
+        cleaned.append(result)
     return cleaned
 
 

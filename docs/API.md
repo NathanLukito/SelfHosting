@@ -264,3 +264,22 @@ address.
 ### `GET /api/subscribers` **[auth]**
 `{"items": [{"id", "email", "created_at"}], "total": n}`, newest first, capped
 at 500. There is no send mechanism yet — this is the list, not a mailer.
+
+## Block designs
+
+Every block may carry `design`: a lowercase slug naming a visual treatment the
+writer chose, e.g. `{"type": "quote", "design": "pull", ...}`.
+
+**The server does not own the list.** It validates only that the value is a
+short `[a-z0-9-]` slug and stores it verbatim, so adding a design is a frontend
+change and needs no backend deploy. The catalogue lives in
+`frontend/shared/designs.js`, and each entry has a matching
+`[data-design="…"]` rule in `frontend/styles/read.css`.
+
+An unrecognised design falls back to the first one listed for that block type,
+so a post written against a newer editor still renders.
+
+The renderer puts the chosen design on the element as `data-design`, alongside
+`data-block` with the block type. **The markup never differs between designs** —
+that is what lets the editor's preview tiles be the real thing rather than
+illustrations of it.
