@@ -1,0 +1,89 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# termux-services run script for the keep-alive watchdog.
+#
+# runit already restarts a service whose process dies. This covers the two
+# failure modes it cannot see:
+#   1. the backend is alive but wedged (accepting connections, not answering)
+#   2. the tunnel process is alive but its connection to Cloudflare is stale,
+#      so the site is down from the internet while the phone looks fine
+#
+# It also re-acquires the Android wake lock every time it starts, so the lock
+# is never left to a one-off manual command.
+#
+# Install (on the phone, once):
+#   mkdir -p $PREFIX/var/service/watchdog/log
+#   cp ~/SelfHosting/backend/service/watchdog-run $PREFIX/var/service/watchdog/run
+#   chmod +x $PREFIX/var/service/watchdog/run
+#   ln -sf $PREFIX/share/termux-services/svlogger $PREFIX/var/service/watchdog/log/run
+#   sv-enable watchdog
+#
+# Logs: $PREFIX/var/log/sv/watchdog/current
+
+export PATH=/data/data/com.termux/files/usr/bin:$PATH
+export HOME=/data/data/com.termux/files/home
+export SVDIR=/data/data/com.termux/files/usr/var/service
+
+LOCAL="http://127.0.0.1:5000/api/health"
+PUBLIC="https://api.nathanspersonal.win/api/health"
+
+CHECK_EVERY=60      # seconds between local checks
+PUBLIC_EVERY=5      # run the public check every Nth loop
+LOCAL_LIMIT=3       # consecutive local failures before restarting the backend
+PUBLIC_LIMIT=3      # consecutive public failures before restarting the tunnel
+
+# Hold the CPU awake. Safe to call repeatedly; Termux keeps one lock.
+termux-wake-lock
+echo "watchdog: started, wake lock requested"
+
+local_fails=0
+public_fails=0
+loop=0
+
+while true; do
+  loop=$((loop + 1))
+
+  if curl -fsS -m 10 -o /dev/null "$LOCAL" 2>/dev/null; then
+    if [ "$local_fails" -gt 0 ]; then
+      echo "watchdog: backend answering again after $local_fails failure(s)"
+    fi
+    local_fails=0
+  else
+    local_fails=$((local_fails + 1))
+    echo "watchdog: backend not answering ($local_fails/$LOCAL_LIMIT)"
+    if [ "$local_fails" -ge "$LOCAL_LIMIT" ]; then
+      echo "watchdog: restarting backend"
+      sv restart backend
+      local_fails=0
+      sleep 20
+      continue
+    fi
+  fi
+
+  # Only worth checking the public side when the local side is healthy -
+  # otherwise we would blame the tunnel for the backend being down. Skipped
+  # while the phone has no route out, so a flat-out network outage does not
+  # churn the tunnel.
+  if [ "$local_fails" -eq 0 ] && [ $((loop % PUBLIC_EVERY)) -eq 0 ]; then
+    if curl -fsS -m 25 -o /dev/null "$PUBLIC" 2>/dev/null; then
+      if [ "$public_fails" -gt 0 ]; then
+        echo "watchdog: tunnel reachable again after $public_fails failure(s)"
+      fi
+      public_fails=0
+    elif curl -fsS -m 15 -o /dev/null https://1.1.1.1 2>/dev/null; then
+      # We can reach the internet but not our own hostname: that is the tunnel.
+      public_fails=$((public_fails + 1))
+      echo "watchdog: tunnel unreachable from outside ($public_fails/$PUBLIC_LIMIT)"
+      if [ "$public_fails" -ge "$PUBLIC_LIMIT" ]; then
+        echo "watchdog: restarting cloudflared"
+        sv restart cloudflared
+        public_fails=0
+        sleep 30
+      fi
+    else
+      echo "watchdog: phone has no route out, leaving the tunnel alone"
+      public_fails=0
+    fi
+  fi
+
+  sleep "$CHECK_EVERY"
+done
