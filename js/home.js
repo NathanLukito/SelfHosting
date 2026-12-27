@@ -1,212 +1,257 @@
-// index.html - the blog index. Posts, nothing else.
-// The server console and the posting chart live on dashboard.html.
+// index.html - the magazine front page: a featured lead, then the feed.
+// The server console lives on dashboard.html; nothing about the hosting
+// shows up here.
 
 import { api } from "../shared/api.js";
-import { $, el, render, icon, ICONS, announce } from "./lib/dom.js";
-import { longDate, relative, count } from "./lib/format.js";
+import { $, el, render, announce } from "./lib/dom.js";
+import { longDate, relative } from "./lib/format.js";
 import { errorState, emptyState, workingState } from "./lib/states.js";
 import { applyStoredTheme, mountThemeToggle } from "./lib/theme.js";
+import { mediaSrc } from "./lib/blocks.js";
 import "./pwa.js";
+import { mountSignup } from "./lib/signup.js";
+
+const AUTHOR = "Ren Hong";
 
 applyStoredTheme();
 mountThemeToggle($("#theme-slot"));
 
+const leadSlot = $("#lead");
+const feedSlot = $("#feed");
+const feedNote = $("#feed-note");
+const filterSlot = $("#filters");
 const live = $("#feed-live");
-const rig = $("#rig");
-const trendSlot = $("#feed-trending");
-const recentSlot = $("#feed-recent");
-const recentNote = $("#recent-note");
-const trendNote = $("#trend-note");
 
-const state = { tag: null, tags: [], recent: [], trending: [], loading: false };
+const state = { tag: null, q: "", tags: [], posts: [], loading: false };
 
 const href = (slug) => `post.html?slug=${encodeURIComponent(slug)}`;
 
-function metaRow(post) {
+// ---- shared pieces -----------------------------------------------------
+
+function byline(post, { withAuthor = true } = {}) {
   const bits = [];
+  if (withAuthor) bits.push(el("span.byline__who", { text: AUTHOR }));
+  if (post.published_at) {
+    bits.push(
+      el("time", {
+        datetime: post.published_at,
+        title: longDate(post.published_at) || "",
+        text: longDate(post.published_at) || relative(post.published_at) || "",
+      })
+    );
+  }
   if (Number.isFinite(post.reading_minutes)) {
-    bits.push(el("span", {}, icon(ICONS.clock), `${post.reading_minutes} min read`));
+    bits.push(el("span", { text: `${post.reading_minutes} min read` }));
   }
-  if (Number.isFinite(post.heart_count)) {
-    bits.push(
-      el(
-        "span",
-        {},
-        icon(ICONS.heart),
-        `${count(post.heart_count)}`,
-        el("span.vh", { text: post.heart_count === 1 ? " heart" : " hearts" })
-      )
-    );
-  }
-  if (Number.isFinite(post.comment_count)) {
-    bits.push(
-      el(
-        "span",
-        {},
-        icon(ICONS.speech),
-        `${count(post.comment_count)}`,
-        el("span.vh", { text: post.comment_count === 1 ? " comment" : " comments" })
-      )
-    );
-  }
-  return bits.length ? el("div.meta", {}, bits) : null;
+  return el("div.byline", {}, bits);
 }
 
-function trendingItem(post) {
+/** The cover, or nothing. An empty tile is worse than no tile: it reads as a
+ *  broken image and it puts a grey box on a page built to avoid boxes. */
+function cover(post, className) {
+  const src = post.cover_url ? mediaSrc(post.cover_url) : null;
+  if (!src) return null;
   return el(
-    "li",
+    `div.${className}`,
     {},
+    el("img", { src, alt: "", loading: "lazy", decoding: "async" })
+  );
+}
+
+// ---- the lead ----------------------------------------------------------
+
+function drawLead(post) {
+  if (!post) {
+    render(leadSlot, el("h1.vh", { text: "Featured" }));
+    return;
+  }
+  render(leadSlot, [
+    el("h1.vh", { text: "Featured" }),
     el(
-      "a.rank__a",
-      { href: href(post.slug) },
+      "div.lead",
+      {},
       el(
         "div",
         {},
-        el("h3", { text: post.title || "Untitled" }),
-        post.summary ? el("p.sum", { text: post.summary }) : null,
-        metaRow(post)
-      )
-    )
-  );
+        el("p.lead__kicker", { text: "Latest" }),
+        el(
+          "h2.lead__title",
+          {},
+          el("a", { href: href(post.slug), text: post.title || "Untitled" })
+        ),
+        post.summary ? el("p.lead__excerpt", { text: post.summary }) : null,
+        byline(post)
+      ),
+      cover(post, "lead__media")
+    ),
+  ]);
 }
 
-function recentItem(post) {
-  const when = post.published_at;
-  return el(
-    "li",
-    {},
-    when
-      ? el("time.rail__date", {
-          datetime: when,
-          title: longDate(when) || "",
-          text: relative(when) || longDate(when) || "",
-        })
-      : null,
-    el("h3", {}, el("a", { href: href(post.slug), text: post.title || "Untitled" })),
-    post.summary ? el("p.sum", { text: post.summary }) : null,
-    metaRow(post),
-    post.tags && post.tags.length
-      ? el("div.tagline", {}, post.tags.slice(0, 4).map((t) => el("span", { text: t })))
-      : null
+// ---- the feed ----------------------------------------------------------
+
+function entry(post) {
+  const media = cover(post, "entry__media");
+  const a = el(
+    media ? "a.entry" : "a.entry.entry--text",
+    { href: href(post.slug) },
+    el(
+      "div",
+      {},
+      post.tags && post.tags.length
+        ? el(
+            "div.entry__tags",
+            {},
+            post.tags.slice(0, 3).map((t) => el("span.entry__tag", { text: t }))
+          )
+        : null,
+      el("h3.entry__title", {}, el("span", { text: post.title || "Untitled" })),
+      post.summary ? el("p.entry__excerpt", { text: post.summary }) : null,
+      byline(post, { withAuthor: false })
+    ),
+    media
   );
+  return el("li", {}, a);
 }
 
-// ---- the filter row ----------------------------------------------------
+function matches(post) {
+  if (state.tag && !(post.tags || []).includes(state.tag)) return false;
+  if (!state.q) return true;
+  const hay = [post.title, post.summary, ...(post.tags || [])].join(" ").toLowerCase();
+  return hay.includes(state.q);
+}
 
-function drawRig() {
-  const kids = [el("span.rig__k", { text: "Filter" })];
-
-  const allChip = el("button.chip", {
+function drawFilters() {
+  const kids = [];
+  const all = el("button.filter", {
     type: "button",
-    text: "Everything",
+    text: "All",
     "aria-pressed": String(state.tag === null),
   });
-  allChip.addEventListener("click", () => setTag(null));
-  kids.push(allChip);
-
+  all.addEventListener("click", () => setTag(null));
+  kids.push(all);
   for (const tag of state.tags) {
-    const chip = el("button.chip", {
+    const b = el("button.filter", {
       type: "button",
       text: tag,
       "aria-pressed": String(state.tag === tag),
     });
-    chip.addEventListener("click", () => setTag(state.tag === tag ? null : tag));
-    kids.push(chip);
+    b.addEventListener("click", () => setTag(state.tag === tag ? null : tag));
+    kids.push(b);
   }
-
-  render(rig, kids);
+  render(filterSlot, kids);
 }
 
 function setTag(tag) {
-  if (state.tag === tag) return;
   state.tag = tag;
-  drawRig();
-  load();
-  announce(live, tag ? `Filtered to posts tagged ${tag}.` : "Showing every post.");
+  drawFilters();
+  drawFeed();
+  announce(live, tag ? `Showing posts tagged ${tag}.` : "Showing every post.");
 }
 
-// ---- feeds -------------------------------------------------------------
+function drawFeed() {
+  const shown = state.posts.filter(matches);
+  const lead = !state.tag && !state.q ? state.posts[0] : null;
+  const rest = lead ? shown.slice(1) : shown;
 
-function clearFiltersButton() {
-  const btn = el("button.btn", { type: "button", text: "Clear filters" });
-  btn.addEventListener("click", () => setTag(null));
-  return btn;
-}
+  drawLead(lead);
 
-function drawFeeds() {
-  const { recent, trending } = state;
+  feedNote.textContent = rest.length
+    ? `${rest.length} ${rest.length === 1 ? "post" : "posts"}`
+    : "";
 
-  recentNote.textContent = recent.length ? `${recent.length} shown` : "";
-  trendNote.textContent = trending.length ? "Most hearted and read" : "";
-
-  if (recent.length) {
-    render(recentSlot, el("ul.rail", {}, recent.map(recentItem)));
-  } else {
-    render(
-      recentSlot,
-      emptyState(
-        state.tag ? "Nothing matches that filter" : "No posts yet",
-        state.tag
-          ? "Widen the filter and the posts come back."
-          : "The first post will show up here the moment it is published.",
-        state.tag ? clearFiltersButton() : null
-      )
-    );
+  const countEl = $("#search-count");
+  if (countEl) {
+    countEl.textContent = state.q
+      ? `${shown.length} ${shown.length === 1 ? "match" : "matches"}`
+      : "";
   }
 
-  if (trending.length) {
-    render(trendSlot, el("ol.rank", {}, trending.slice(0, 5).map(trendingItem)));
-  } else {
-    render(
-      trendSlot,
-      emptyState("Nothing trending", "Trending needs a few reads and hearts first.", null)
-    );
+  if (rest.length) {
+    render(feedSlot, el("ul.feed", {}, rest.map(entry)));
+    return;
   }
+
+  const filtered = state.tag || state.q;
+  const clear = el("button.btn", { type: "button", text: "Clear filters" });
+  clear.addEventListener("click", () => {
+    state.q = "";
+    const f = $("#search-field");
+    if (f) f.value = "";
+    setTag(null);
+  });
+  render(
+    feedSlot,
+    emptyState(
+      filtered ? "Nothing matches" : "No posts yet",
+      filtered
+        ? "Try a broader search or a different tag."
+        : "The first post appears here the moment it is published.",
+      filtered ? clear : null
+    )
+  );
 }
 
 // ---- loading -----------------------------------------------------------
 
-function query(sort, limit) {
-  const p = new URLSearchParams({ sort, limit: String(limit) });
-  if (state.tag) p.set("tag", state.tag);
-  return `/api/posts?${p.toString()}`;
-}
-
 async function load() {
   if (state.loading) return;
   state.loading = true;
-
-  if (state.recent.length === 0) {
-    render(recentSlot, workingState("Loading posts"));
-    render(trendSlot, workingState("Working out what is trending"));
-  }
+  if (!state.posts.length) render(feedSlot, workingState("Loading posts"));
 
   try {
-    const [recent, trending] = await Promise.all([
-      api(query("new", 50)),
-      api(query("trending", 10)),
-    ]);
-    state.recent = (recent && recent.items) || [];
-    state.trending = (trending && trending.items) || [];
-
-    // The tag list is derived once, from the unfiltered load, so filtering
-    // never shrinks the set of tags you can switch to.
-    if (!state.tag && !state.tags.length) {
-      const seen = new Set();
-      for (const p of state.recent) for (const t of p.tags || []) seen.add(t);
-      state.tags = Array.from(seen).sort().slice(0, 12);
-      drawRig();
-    }
-
-    drawFeeds();
+    const res = await api("/api/posts?sort=new&limit=50");
+    state.posts = (res && res.items) || [];
+    const seen = new Set();
+    for (const p of state.posts) for (const t of p.tags || []) seen.add(t);
+    state.tags = Array.from(seen).sort().slice(0, 10);
+    drawFilters();
+    drawFeed();
   } catch (err) {
-    const retry = () => load();
-    render(recentSlot, errorState(err, { what: "the posts", onRetry: retry }));
-    render(trendSlot, errorState(err, { what: "the trending list", onRetry: retry }));
+    drawLead(null);
+    render(feedSlot, errorState(err, { what: "the posts", onRetry: load }));
   } finally {
     state.loading = false;
   }
 }
 
-drawRig();
+// ---- search ------------------------------------------------------------
+
+const searchBtn = $("#search-btn");
+const searchBox = $("#search");
+const searchField = $("#search-field");
+
+searchBtn?.addEventListener("click", () => {
+  const open = searchBox.classList.toggle("is-open");
+  searchBtn.setAttribute("aria-expanded", String(open));
+  if (open) searchField.focus();
+  else {
+    state.q = "";
+    searchField.value = "";
+    drawFeed();
+  }
+});
+
+searchField?.addEventListener("input", () => {
+  state.q = searchField.value.trim().toLowerCase();
+  drawFeed();
+});
+
+searchField?.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") searchBtn.click();
+});
+
+// ---- the masthead rule, only once the page has moved -------------------
+
+const masthead = $("#masthead");
+const onScroll = () => masthead.classList.toggle("is-stuck", window.scrollY > 8);
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
+// ---- newsletter --------------------------------------------------------
+
+mountSignup($("#signup-form"));
+
+const yearEl = $("#year");
+if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
 load();

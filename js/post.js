@@ -10,6 +10,7 @@ import { applyStoredTheme, mountThemeToggle } from "./lib/theme.js";
 import { renderBlocks } from "./lib/blocks.js";
 import { mountHeart, mountComments } from "./lib/engagement.js";
 import "./pwa.js";
+import { mountSignup, signupBox } from "./lib/signup.js";
 
 applyStoredTheme();
 mountThemeToggle($("#theme-slot"));
@@ -78,8 +79,12 @@ function renderPost(post) {
   render(after);
   const heartSlot = el("div");
   const talk = el("section.talk");
-  render(after, heartSlot, talk);
+  // The sign-up sits between the piece and the conversation: readers who
+  // finished the article meet it before the comments.
+  const { box, form } = signupBox(el);
+  render(after, heartSlot, box, talk);
   mountHeart(heartSlot, post, live);
+  mountSignup(form);
   mountComments(talk, post, live);
 
   if (post.id !== undefined && post.id !== null) fireView(post.id);
