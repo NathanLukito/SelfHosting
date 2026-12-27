@@ -52,7 +52,8 @@ export function createActivityChart(root, { onPick } = {}) {
     tableWrap
   );
 
-  const hint = el("p", { text: "Pick a month to filter the posts below" });
+  // Only meaningful where something downstream reacts to the selection.
+  const hint = onPick ? el("p", { text: "Pick a month to filter the posts below" }) : null;
 
   render(
     root,

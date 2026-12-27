@@ -1,18 +1,14 @@
-// index.html - the console.
-// Telemetry lives in lib/telemetry.js; this file owns the post lists, the
-// filter row and the activity chart, and keeps all three on the same slice.
+// index.html - the blog index. Posts, nothing else.
+// The server console and the posting chart live on dashboard.html.
 
 import { api } from "../shared/api.js";
 import { $, el, render, icon, ICONS, announce } from "./lib/dom.js";
-import { longDate, relative, monthLabel, count } from "./lib/format.js";
+import { longDate, relative, count } from "./lib/format.js";
 import { errorState, emptyState, workingState } from "./lib/states.js";
 import { applyStoredTheme, mountThemeToggle } from "./lib/theme.js";
-import { mountConsole } from "./lib/telemetry.js";
-import { createActivityChart } from "./lib/activity-chart.js";
 
 applyStoredTheme();
 mountThemeToggle($("#theme-slot"));
-mountConsole($("#console"));
 
 const live = $("#feed-live");
 const rig = $("#rig");
@@ -21,16 +17,7 @@ const recentSlot = $("#feed-recent");
 const recentNote = $("#recent-note");
 const trendNote = $("#trend-note");
 
-const chart = createActivityChart($("#activity"), { onPick: pickMonth });
-
-const state = {
-  tag: null,
-  month: null,
-  tags: [],
-  recent: [],
-  trending: [],
-  loading: false,
-};
+const state = { tag: null, tags: [], recent: [], trending: [], loading: false };
 
 const href = (slug) => `post.html?slug=${encodeURIComponent(slug)}`;
 
@@ -88,7 +75,11 @@ function recentItem(post) {
     "li",
     {},
     when
-      ? el("time.rail__date", { datetime: when, title: longDate(when) || "", text: relative(when) || longDate(when) || "" })
+      ? el("time.rail__date", {
+          datetime: when,
+          title: longDate(when) || "",
+          text: relative(when) || longDate(when) || "",
+        })
       : null,
     el("h3", {}, el("a", { href: href(post.slug), text: post.title || "Untitled" })),
     post.summary ? el("p.sum", { text: post.summary }) : null,
@@ -122,18 +113,6 @@ function drawRig() {
     kids.push(chip);
   }
 
-  if (state.month) {
-    const clear = el(
-      "button.chip.chip--clear",
-      { type: "button", "aria-pressed": "true" },
-      `${monthLabel(state.month)}`,
-      el("span", { text: "×", "aria-hidden": "true" }),
-      el("span.vh", { text: "- clear this month" })
-    );
-    clear.addEventListener("click", () => pickMonth(null, { fromChip: true }));
-    kids.push(clear);
-  }
-
   render(rig, kids);
 }
 
@@ -145,40 +124,18 @@ function setTag(tag) {
   announce(live, tag ? `Filtered to posts tagged ${tag}.` : "Showing every post.");
 }
 
-function pickMonth(key, { fromChip = false } = {}) {
-  state.month = key;
-  if (fromChip) chart.clearSelection();
-  drawRig();
-  drawFeeds();
-  announce(live, key ? `Filtered to ${monthLabel(key)}.` : "Month filter cleared.");
-}
-
 // ---- feeds -------------------------------------------------------------
-
-function inMonth(post) {
-  if (!state.month) return true;
-  return String(post.published_at || "").slice(0, 7) === state.month;
-}
 
 function clearFiltersButton() {
   const btn = el("button.btn", { type: "button", text: "Clear filters" });
-  btn.addEventListener("click", () => {
-    state.month = null;
-    chart.clearSelection();
-    setTag(null);
-    drawRig();
-    drawFeeds();
-  });
+  btn.addEventListener("click", () => setTag(null));
   return btn;
 }
 
 function drawFeeds() {
-  const recent = state.recent.filter(inMonth);
-  const trending = state.trending.filter(inMonth);
+  const { recent, trending } = state;
 
-  recentNote.textContent = recent.length
-    ? `${recent.length} of ${state.recent.length} shown`
-    : "";
+  recentNote.textContent = recent.length ? `${recent.length} shown` : "";
   trendNote.textContent = trending.length ? "Most hearted and read" : "";
 
   if (recent.length) {
@@ -187,11 +144,11 @@ function drawFeeds() {
     render(
       recentSlot,
       emptyState(
-        state.month || state.tag ? "Nothing matches that filter" : "No posts yet",
-        state.month || state.tag
+        state.tag ? "Nothing matches that filter" : "No posts yet",
+        state.tag
           ? "Widen the filter and the posts come back."
           : "The first post will show up here the moment it is published.",
-        state.month || state.tag ? clearFiltersButton() : null
+        state.tag ? clearFiltersButton() : null
       )
     );
   }
@@ -204,17 +161,6 @@ function drawFeeds() {
       emptyState("Nothing trending", "Trending needs a few reads and hearts first.", null)
     );
   }
-
-  if (state.recent.length) chart.update(state.recent);
-  else
-    chart.showState(
-      emptyState(
-        "Nothing to plot yet",
-        state.tag
-          ? "No posts carry that tag, so there is no activity to chart."
-          : "The chart fills in as posts are published."
-      )
-    );
 }
 
 // ---- loading -----------------------------------------------------------
@@ -228,11 +174,9 @@ function query(sort, limit) {
 async function load() {
   if (state.loading) return;
   state.loading = true;
-  chart.setStale(true);
 
-  const firstRun = state.recent.length === 0;
-  if (firstRun) {
-    render(recentSlot, workingState("Asking the phone for posts"));
+  if (state.recent.length === 0) {
+    render(recentSlot, workingState("Loading posts"));
     render(trendSlot, workingState("Working out what is trending"));
   }
 
@@ -258,10 +202,8 @@ async function load() {
     const retry = () => load();
     render(recentSlot, errorState(err, { what: "the posts", onRetry: retry }));
     render(trendSlot, errorState(err, { what: "the trending list", onRetry: retry }));
-    chart.showState(errorState(err, { what: "the posting history", onRetry: retry }));
   } finally {
     state.loading = false;
-    chart.setStale(false);
   }
 }
 

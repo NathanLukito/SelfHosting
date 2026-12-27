@@ -4,10 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Portmanteaus &amp; Ponderings</title>
-    <meta
-      name="description"
-      content="A blog served from an old Android phone. Live uptime, battery and storage readings from the server itself."
-    />
+    <meta name="description" content="Posts by Ren Hong." />
     <meta name="color-scheme" content="dark light" />
     <link rel="stylesheet" href="styles/console.css" />
     <!-- Applies a saved theme choice before first paint. Not an event handler;
@@ -24,61 +21,24 @@
 
     <header class="topbar">
       <div class="wrap topbar__in">
-        <!-- Placeholder wordmark: supervisor to swap for the real blog name. -->
-        <a class="mark" href="index.html"><b>Portmanteaus &amp; Ponderings</b> <span>a blog on a phone</span></a>
-        <div id="theme-slot"></div>
+        <a class="mark" href="index.html"><b>Portmanteaus &amp; Ponderings</b></a>
+        <nav class="nav" aria-label="Site">
+          <a class="nav__a" href="dashboard.html">Dashboard</a>
+          <a class="nav__a nav__a--cta" href="admin/">Log in</a>
+          <span id="theme-slot"></span>
+        </nav>
       </div>
     </header>
 
     <main id="main" class="wrap">
       <div class="reveal">
-        <!-- ---------- the live console ---------- -->
-        <section class="panel" id="console" aria-labelledby="console-h" data-stale="0">
-          <h2 class="vh" id="console-h">Server status</h2>
-
-          <div class="strip">
-            <span class="lamp" id="lamp" data-link="unknown" data-beat="0">Checking</span>
-            <span class="strip__host" id="host"></span>
-            <span class="strip__ctl">
-              <button class="btn-quiet" id="poll-now" type="button"></button>
-              <button class="btn-quiet" id="poll-pause" type="button" aria-pressed="false"></button>
-            </span>
-          </div>
-
-          <div class="rack" id="rack">
-            <p class="pitch">
-              This page came off <b>an old Android phone in a cupboard</b>: Termux, Flask, SQLite,
-              one battery. Everything in amber below is a reading taken from that phone just now.
-            </p>
-            <div class="hero">
-              <span class="hero__label">Backend up for</span>
-              <span class="hero__val tele is-stale" id="uptime">--:--:--</span>
-              <span class="hero__sub" id="uptime-sub">waiting for the first reading</span>
-            </div>
-            <!-- dials and meters are built by js/lib/telemetry.js -->
-          </div>
-
-          <div class="alert-slot" id="console-alert"></div>
-          <div class="gauges" id="gauges"></div>
-
-          <details class="log">
-            <summary><span id="log-count">no checks yet</span></summary>
-            <ul class="log__list" id="log-list"></ul>
-          </details>
-
-          <p class="vh" id="console-live" role="status" aria-live="polite"></p>
-        </section>
-
-        <!-- ---------- filters, then everything they scope ---------- -->
-        <h2 class="vh">Posts</h2>
+        <h1 class="vh">Posts</h1>
         <div class="rig" id="rig" role="group" aria-label="Filter posts"></div>
-
-        <section class="viz" id="activity" aria-label="Posting activity" data-stale="0"></section>
 
         <div class="feeds">
           <section class="sec" aria-labelledby="trend-h">
             <div class="sec__head">
-              <h3 id="trend-h">Trending</h3>
+              <h2 id="trend-h">Trending</h2>
               <p class="sec__note" id="trend-note"></p>
             </div>
             <div id="feed-trending"></div>
@@ -86,7 +46,7 @@
 
           <section class="sec" aria-labelledby="recent-h">
             <div class="sec__head">
-              <h3 id="recent-h">Recent</h3>
+              <h2 id="recent-h">Recent</h2>
               <p class="sec__note" id="recent-note"></p>
             </div>
             <div id="feed-recent"></div>
@@ -98,25 +58,12 @@
 
       <noscript>
         <div class="state state--offline noscript-state">
-          <h3>This page needs JavaScript</h3>
-          <p>
-            The posts and the live readings are fetched from the phone in the browser. Turn
-            JavaScript on for this site and reload.
-          </p>
+          <h2>This page needs JavaScript</h2>
+          <p>The posts are fetched in the browser. Turn JavaScript on for this site and reload.</p>
         </div>
       </noscript>
     </main>
 
-    <footer class="foot">
-      <div class="wrap">
-        <p>
-          Served by a Flask app on a phone, over a Cloudflare tunnel. When the readings above stop,
-          the phone is asleep, charging, or off the network — the page you are reading is static and
-          stays up regardless.
-        </p>
-      </div>
-    </footer>
-
-    <script type="module" src="js/dashboard.js"></script>
+    <script type="module" src="js/home.js"></script>
   </body>
 </html>
