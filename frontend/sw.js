@@ -7,7 +7,7 @@
 // Bump VERSION on any change to the shell. The old cache is deleted on
 // activate, so a deploy never leaves a visitor on a half-old set of files.
 
-const VERSION = "v1";
+const VERSION = "v3";
 const SHELL = `shell-${VERSION}`;
 const CONTENT = `content-${VERSION}`;
 const MEDIA = `media-${VERSION}`;
@@ -40,6 +40,10 @@ const SHELL_FILES = [
   "./js/lib/activity-chart.js",
   "./icons/blog-192.png",
   "./icons/blog-512.png",
+  "./shared/designs.js",
+  "./js/lib/motion.js",
+  "./js/lib/signup.js",
+  "./styles/editorial.css",
 ];
 
 self.addEventListener("install", (event) => {
@@ -168,5 +172,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Code must never be served stale while the network is there.
+  //
+  // This used to be stale-while-revalidate for everything, which meant the
+  // first visit after a deploy ran the PREVIOUS build and only picked up the
+  // new one on the visit after that. For a script or a stylesheet that is a
+  // bug, not a cache hit: the editor shipped a feature that did not appear.
+  // These files come from a CDN, not from the phone, so going to the network
+  // first costs almost nothing and the cache still covers being offline.
+  // `destination` is "script"/"style" for a tag or an import, but "" for a
+  // programmatic fetch of the same file, so match the path as well.
+  const isCode =
+    request.destination === "script" ||
+    request.destination === "style" ||
+    /\.(m?js|css)(\?|$)/.test(path);
+  if (isCode) {
+    event.respondWith(networkFirst(request, SHELL));
+    return;
+  }
+
+  // Images, fonts and the rest change rarely and are expensive to refetch.
   event.respondWith(staleWhileRevalidate(request, SHELL));
 });
