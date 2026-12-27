@@ -7,7 +7,7 @@
 // Bump VERSION on any change to the shell. The old cache is deleted on
 // activate, so a deploy never leaves a visitor on a half-old set of files.
 
-const VERSION = "v4";
+const VERSION = "v5";
 const SHELL = `shell-${VERSION}`;
 const CONTENT = `content-${VERSION}`;
 const MEDIA = `media-${VERSION}`;
@@ -94,10 +94,23 @@ async function cacheable(res) {
   });
 }
 
-async function networkFirst(request, cacheName) {
+/**
+ * `fresh` bypasses the browser's own HTTP cache.
+ *
+ * GitHub Pages serves everything with `Cache-Control: max-age=600`, and a
+ * plain fetch() inside a worker still goes through that cache - so
+ * "network-first" could hand back a ten-minute-old script and look like it
+ * had checked. For code that is the difference between a deploy landing and
+ * appearing not to.
+ */
+async function networkFirst(request, cacheName, { fresh = false } = {}) {
   const cache = await caches.open(cacheName);
   try {
-    const res = await fetch(request);
+    const req =
+      fresh && request.mode !== "navigate"
+        ? new Request(request.url, { cache: "reload", credentials: "same-origin" })
+        : request;
+    const res = await fetch(req);
     if (res && res.ok) cache.put(request, await cacheable(res));
     return res;
   } catch (err) {
@@ -169,7 +182,7 @@ self.addEventListener("fetch", (event) => {
   // Documents go network-first so a deploy is picked up on the next visit
   // rather than after a cache expiry.
   if (request.mode === "navigate" || request.destination === "document") {
-    event.respondWith(networkFirst(request, SHELL));
+    event.respondWith(networkFirst(request, SHELL, { fresh: true }));
     return;
   }
 
@@ -188,7 +201,7 @@ self.addEventListener("fetch", (event) => {
     request.destination === "style" ||
     /\.(m?js|css)(\?|$)/.test(path);
   if (isCode) {
-    event.respondWith(networkFirst(request, SHELL));
+    event.respondWith(networkFirst(request, SHELL, { fresh: true }));
     return;
   }
 
