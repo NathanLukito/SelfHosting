@@ -183,7 +183,7 @@ Cloudflare error codes, in plain terms:
 
 | Code | Means |
 |---|---|
-| **1033** | No tunnel connected. `cloudflared` is down on the phone. |
+| **1033** | No tunnel connected. `cloudflared` is down on the phone **or** running without a live connection - check the log, not just `sv status`. |
 | **1016** | DNS points at a tunnel UUID that does not exist. The `api` CNAME is wrong. |
 | **502 / 1016 variants** | Tunnel is up but the origin is not — backend down, or the wrong port in `config.yml`. |
 
@@ -198,6 +198,46 @@ curl -si -X OPTIONS https://api.<domain>/api/posts -H "Origin: https://www.<doma
 The allowed origin must be echoed exactly with no trailing slash and no path,
 and `access-control-allow-credentials` must be `true`. Fix `CORS_ORIGINS` in
 `.env`, then `sv restart backend`.
+
+### The tunnel flaps
+
+`sv status cloudflared` says `run`, the backend answers on localhost, but the
+public hostname gives 1033 intermittently. The process is alive and failing to
+stay connected, which is why runit does not help.
+
+Look for this in the log:
+
+```
+ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity"
+```
+
+That is QUIC, which is UDP/443. Some networks pass a single UDP probe but drop
+long-lived UDP flows - a short NAT timeout on the router will do it - so
+cloudflared keeps reconnecting and dropping. Count the churn:
+
+```
+L=$PREFIX/var/log/sv/cloudflared/current
+grep -c "Registered tunnel connection" $L; grep -c "Connection terminated" $L
+```
+
+Healthy is 4 registrations and ~0 terminations. On 27 Dec 2026 this showed 66
+and 88 over 7.5 hours.
+
+The fix is already in `backend/service/cloudflared-run`: `--protocol http2`
+runs the tunnel over TCP/443 instead. If it is ever lost, put it back:
+
+```
+exec cloudflared --no-autoupdate --protocol http2 tunnel run blog 2>&1
+```
+
+then `sv restart cloudflared`. Confirm with `grep -o "protocol=[a-z0-9]*" $L |
+tail` - it should say `http2`. A backup of the pre-fix script is at
+`$PREFIX/var/service/cloudflared/run.bak.before-http2`.
+
+Note the watchdog will *not* rescue this case: when its `https://1.1.1.1` probe
+also fails it logs `phone has no route out, leaving the tunnel alone` and backs
+off deliberately, which is correct - restarting a tunnel cannot fix a network
+that is dropping its packets.
 
 ### After a reboot
 

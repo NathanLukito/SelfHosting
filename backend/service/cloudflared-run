@@ -18,4 +18,11 @@ export HOME=/data/data/com.termux/files/home
 
 # --no-autoupdate: an unattended binary swap on a phone that nobody is watching
 # is a worse failure than running a slightly old build.
-exec cloudflared --no-autoupdate tunnel run blog 2>&1
+#
+# --protocol http2: cloudflared prefers QUIC, which is UDP/443. This phone's
+# network does not carry that reliably - on 27 Dec 2026 the log showed 88
+# connection drops in 7.5 hours, every one of them
+# "failed to dial to edge with quic: timeout: no recent network activity",
+# while TCP to the same edge was fine. http2 runs the tunnel over TCP/443,
+# which this network does carry. Slightly higher latency, vastly fewer drops.
+exec cloudflared --no-autoupdate --protocol http2 tunnel run blog 2>&1

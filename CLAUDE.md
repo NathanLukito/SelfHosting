@@ -31,6 +31,10 @@ Run a small web app for 5–10 users:
 - **cloudflared 2026.6.1** installed from the Termux repo (`pkg install
   cloudflared` works - no need for the GitHub binary). Named tunnel `blog`
   routes `api.nathanspersonal.win` to `127.0.0.1:5000`.
+  **Runs with `--protocol http2` since 27 Dec 2026.** The default QUIC
+  transport (UDP/443) would not stay up on this network: 88 drops in 7.5 hours,
+  all "failed to dial to edge with quic". TCP/443 is stable. See the "tunnel
+  flaps" section in docs/RUNBOOK.md.
 - **copyparty** is still pip-installed but is not a service and is not running.
 
 **Staying up.** The phone is kept plugged in and online. Three layers:
