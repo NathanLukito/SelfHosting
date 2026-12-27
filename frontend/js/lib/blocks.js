@@ -8,7 +8,7 @@
 
 import { MEDIA_BASE } from "../../shared/config.js";
 import { el, append, icon, ICONS, reducedMotion } from "./dom.js";
-import { designOf } from "../../shared/designs.js";
+import { designOf, STATIC_CAROUSEL } from "../../shared/designs.js";
 
 /**
  * Every media path the API returns is relative (`/media/31/cover.webp`), and a
@@ -250,10 +250,15 @@ function carousel(b) {
   const slides = Array.isArray(b.slides) ? b.slides : [];
   if (!slides.length) return null;
 
+  // Most designs lay the slides out as a static diagram - a process, a
+  // timeline, a comparison. Arrows and dots under a grid would be controls
+  // that do nothing, so they are not built at all.
+  const isStatic = STATIC_CAROUSEL.has(designOf(b));
+
   const track = el("div.carousel__track", {
-    tabindex: "0",
-    role: "group",
-    "aria-label": `Carousel, ${slides.length} slides`,
+    tabindex: isStatic ? null : "0",
+    role: isStatic ? "list" : "group",
+    "aria-label": isStatic ? `${slides.length} items` : `Carousel, ${slides.length} slides`,
   });
 
   slides.forEach((s, i) => {
@@ -269,8 +274,13 @@ function carousel(b) {
       ? el("a.card", { href: s.href, rel: "noopener", "aria-label": s.title || `Slide ${i + 1}` }, kids)
       : el("div.card", {}, kids);
     slide.dataset.slide = String(i);
+    if (isStatic) slide.setAttribute("role", "listitem");
     track.appendChild(slide);
   });
+
+  if (isStatic) {
+    return el("div.carousel.is-wide", {}, track);
+  }
 
   const dots = el("div.carousel__dots", { role: "tablist", "aria-label": "Slides" });
   const prev = el("button.cbtn", { type: "button", "aria-label": "Previous slide" }, icon(ICONS.left));

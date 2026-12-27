@@ -1,0 +1,449 @@
+/* ======================================================================
+   SmartArt-style layouts, and the rest of the block designs.
+
+   The carousel block holds a list of {title, body, image} items, which is
+   exactly what SmartArt turns into a diagram. These designs lay that same
+   list out as a process, a timeline, a comparison or a pyramid. The markup
+   never changes between them - only this file does.
+
+   Loaded by read.css, so the published page, the editor's preview and the
+   design tiles all get it from one place.
+   ====================================================================== */
+
+/* ---- shared: diagram designs are a grid, not a scroller --------------- */
+
+.carousel[data-design="grid"] .carousel__track,
+.carousel[data-design="steps"] .carousel__track,
+.carousel[data-design="compare"] .carousel__track,
+.carousel[data-design="stats"] .carousel__track,
+.carousel[data-design="checklist"] .carousel__track,
+.carousel[data-design="pyramid"] .carousel__track,
+.carousel[data-design="timeline"] .carousel__track {
+  display: grid;
+  /* The base track is a horizontal scroller: grid-auto-flow column with
+     85%-wide implicit columns. Without resetting both, every diagram keeps
+     spilling sideways off the page instead of laying out as a block. */
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  overflow: visible;
+  transform: none;
+  scroll-snap-type: none;
+  padding-bottom: 0;
+  gap: var(--s4);
+}
+
+/* Inside a diagram, a slide heading is UI type: it labels a part of a
+   picture rather than opening a section of prose. */
+.carousel[data-design] .card__in h4 {
+  font-family: var(--sans);
+  font-size: var(--t-base);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.carousel[data-design] .card__in p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* ---- grid: all of them at once ---------------------------------------- */
+
+.carousel[data-design="grid"] .carousel__track {
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+/* ---- process: numbered steps along a rail ----------------------------- */
+
+.carousel[data-design="steps"] .carousel__track {
+  counter-reset: step;
+  grid-auto-flow: row;
+  gap: var(--s5);
+}
+@media (min-width: 760px) {
+  .carousel[data-design="steps"] .carousel__track {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: var(--s6);
+  }
+}
+.carousel[data-design="steps"] .card {
+  counter-increment: step;
+  position: relative;
+  padding: calc(var(--s6) + 6px) 0 0;
+  border: 0;
+  background: none;
+}
+.carousel[data-design="steps"] .card::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--highlight);
+  color: var(--on-highlight);
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: var(--t-sm);
+}
+/* The connector between steps. Horizontal on a wide screen, vertical when
+   the steps stack, which is what makes it read as one process either way. */
+.carousel[data-design="steps"] .card::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 46px;
+  right: -18px;
+  height: 1px;
+  background: var(--line-strong);
+}
+.carousel[data-design="steps"] .card:last-child::after {
+  display: none;
+}
+@media (max-width: 759px) {
+  .carousel[data-design="steps"] .card::after {
+    top: 44px;
+    left: 18px;
+    right: auto;
+    bottom: -22px;
+    width: 1px;
+    height: auto;
+  }
+}
+.carousel[data-design="steps"] .card__img {
+  display: none;
+}
+.carousel[data-design="steps"] .card__in {
+  padding: 0;
+}
+
+/* ---- timeline: down a rail -------------------------------------------- */
+
+.carousel[data-design="timeline"] .carousel__track {
+  gap: 0;
+  padding-left: var(--s5);
+  border-left: 1px solid var(--line-strong);
+}
+.carousel[data-design="timeline"] .card {
+  position: relative;
+  padding: 0 0 var(--s6) var(--s4);
+  border: 0;
+  background: none;
+}
+.carousel[data-design="timeline"] .card::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--s5) * -1 - 5px);
+  top: 8px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 2px solid var(--accent);
+}
+.carousel[data-design="timeline"] .card:last-child {
+  padding-bottom: 0;
+}
+.carousel[data-design="timeline"] .card__img {
+  display: none;
+}
+.carousel[data-design="timeline"] .card__in {
+  padding: 0;
+}
+
+/* ---- comparison: side by side ----------------------------------------- */
+
+.carousel[data-design="compare"] .carousel__track {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 680px) {
+  .carousel[data-design="compare"] .carousel__track {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--s5);
+  }
+}
+.carousel[data-design="compare"] .card {
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--accent);
+}
+/* Alternating heads so two columns read as two sides, not a list. */
+.carousel[data-design="compare"] .card:nth-child(even) {
+  border-top-color: var(--highlight);
+}
+.carousel[data-design="compare"] .card__img {
+  display: none;
+}
+.carousel[data-design="compare"] .card__in {
+  padding: 0;
+}
+
+/* ---- figures: the title becomes the number ---------------------------- */
+
+.carousel[data-design="stats"] .carousel__track {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--s5);
+}
+.carousel[data-design="stats"] .card {
+  padding: var(--s4) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line-strong);
+  background: none;
+}
+.carousel[data-design="stats"] .card__img {
+  display: none;
+}
+.carousel[data-design="stats"] .card__in {
+  padding: 0;
+}
+.carousel[data-design="stats"] .card__in h4 {
+  margin: 0 0 var(--s2);
+  font-family: var(--serif);
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.carousel[data-design="stats"] .card__in p {
+  margin: 0;
+  font-size: var(--t-sm);
+}
+
+/* ---- pyramid: widest first -------------------------------------------- */
+
+.carousel[data-design="pyramid"] .carousel__track {
+  gap: var(--s2);
+  justify-items: center;
+}
+.carousel[data-design="pyramid"] .card {
+  width: 100%;
+  padding: var(--s4) var(--s5);
+  text-align: center;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+}
+.carousel[data-design="pyramid"] .card:nth-child(2) {
+  max-width: 84%;
+}
+.carousel[data-design="pyramid"] .card:nth-child(3) {
+  max-width: 68%;
+}
+.carousel[data-design="pyramid"] .card:nth-child(4) {
+  max-width: 54%;
+}
+.carousel[data-design="pyramid"] .card:nth-child(5) {
+  max-width: 42%;
+}
+.carousel[data-design="pyramid"] .card:nth-child(n + 6) {
+  max-width: 34%;
+}
+.carousel[data-design="pyramid"] .card__img {
+  display: none;
+}
+.carousel[data-design="pyramid"] .card__in {
+  padding: 0;
+}
+
+/* ---- checklist --------------------------------------------------------- */
+
+.carousel[data-design="checklist"] .carousel__track {
+  gap: var(--s4);
+}
+.carousel[data-design="checklist"] .card {
+  position: relative;
+  padding: 0 0 var(--s4) calc(var(--s6) + 4px);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+}
+.carousel[data-design="checklist"] .card:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+/* The tick is drawn, not typed, so it never depends on a font shipping a
+   glyph or on an emoji renderer. */
+.carousel[data-design="checklist"] .card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--accent);
+  clip-path: polygon(16% 52%, 8% 62%, 38% 90%, 94% 24%, 84% 14%, 38% 68%);
+}
+.carousel[data-design="checklist"] .card__img {
+  display: none;
+}
+.carousel[data-design="checklist"] .card__in {
+  padding: 0;
+}
+
+/* ======================================================================
+   The rest of the block designs
+   ====================================================================== */
+
+/* ---- paragraph -------------------------------------------------------- */
+
+@media (min-width: 720px) {
+  .body p[data-design="columns"] {
+    columns: 2;
+    column-gap: var(--s6);
+    column-rule: 1px solid var(--line);
+  }
+}
+.body p[data-design="boxed"] {
+  padding: var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+/* ---- heading ---------------------------------------------------------- */
+
+.body [data-block="heading"][data-design="centered"] {
+  text-align: center;
+}
+.body [data-block="heading"][data-design="centered"]::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 4px;
+  margin: 0.5em auto 0;
+  background: var(--highlight);
+}
+.body [data-block="heading"][data-design="display"] {
+  margin-top: 1.6em;
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+/* ---- image ------------------------------------------------------------ */
+
+.body figure[data-design="polaroid"] {
+  padding: var(--s3) var(--s3) var(--s5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.body figure[data-design="polaroid"] img {
+  border: 0;
+}
+.body figure[data-design="polaroid"] figcaption {
+  margin-top: var(--s4);
+  padding: 0;
+  border: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+/* ---- gallery ---------------------------------------------------------- */
+
+.gal[data-design="duo"] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s4);
+}
+.gal[data-design="contact"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--s2);
+}
+.gal[data-design="contact"] figcaption {
+  display: none;
+}
+
+/* ---- quote ------------------------------------------------------------ */
+
+.body blockquote[data-design="mark"] {
+  position: relative;
+  padding: var(--s5) 0 0 var(--s7);
+  border-left: 0;
+  font-style: normal;
+}
+.body blockquote[data-design="mark"]::before {
+  content: "\201C";
+  position: absolute;
+  left: 0;
+  top: -0.1em;
+  font-family: var(--serif);
+  font-size: 5rem;
+  line-height: 1;
+  color: var(--highlight);
+}
+
+/* ---- code ------------------------------------------------------------- */
+
+.codeblock[data-design="terminal"] {
+  background: #1c1a15;
+  border-color: #332e24;
+}
+.codeblock[data-design="terminal"] .codeblock__top {
+  position: relative;
+  padding-left: 62px;
+  border-bottom-color: #332e24;
+  color: #a8a096;
+}
+.codeblock[data-design="terminal"] .codeblock__top::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 10px;
+  background:
+    radial-gradient(circle 5px at 5px 50%, #e8705e 97%, transparent 100%),
+    radial-gradient(circle 5px at 18px 50%, #e0a93b 97%, transparent 100%),
+    radial-gradient(circle 5px at 31px 50%, #8fc47f 97%, transparent 100%);
+}
+.codeblock[data-design="terminal"] pre,
+.codeblock[data-design="terminal"] code {
+  color: #f0ece2;
+  background: none;
+}
+
+/* ---- callout ---------------------------------------------------------- */
+
+.prose > .callout[data-design="strip"] {
+  grid-column: wide;
+}
+.callout[data-design="strip"] {
+  padding: var(--s5) var(--s6);
+  background: var(--accent-soft);
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---- card ------------------------------------------------------------- */
+
+.card[data-design="banner"] {
+  padding: var(--s5) var(--s6);
+  background: var(--accent-soft);
+  border: 0;
+  border-left: 4px solid var(--accent);
+}
+.card[data-design="banner"] .card__img {
+  display: none;
+}
+.card[data-design="stat"] {
+  padding: var(--s6) var(--s4);
+  text-align: center;
+}
+.card[data-design="stat"] .card__img {
+  display: none;
+}
+.card[data-design="stat"] .card__in h4 {
+  margin-bottom: var(--s2);
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
