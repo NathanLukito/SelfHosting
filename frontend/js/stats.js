@@ -7,6 +7,7 @@ import { errorState, emptyState } from "./lib/states.js";
 import { applyStoredTheme, mountThemeToggle } from "./lib/theme.js";
 import { mountConsole } from "./lib/telemetry.js";
 import { createActivityChart } from "./lib/activity-chart.js";
+import "./pwa.js";
 
 applyStoredTheme();
 mountThemeToggle($("#theme-slot"));
