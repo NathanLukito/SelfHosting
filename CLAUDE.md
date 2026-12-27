@@ -17,8 +17,9 @@ Run a small web app for 5–10 users:
 - Services are meant to run under **termux-services** (`sv-enable`, `sv status`, `sv restart`). Service dirs are in `$PREFIX/var/service/<name>/`, each with a `run` script and `log/run` symlinked to `$PREFIX/share/termux-services/svlogger`. Logs are in `$PREFIX/var/log/sv/<name>/current`.
 
 **Verified 27 Dec 2026 (these replace the old unconfirmed list):**
-- **termux-services is installed and working.** Services: `sshd`, `cloud`
-  (an rclone WebDAV server), `backend` (this blog), `cloudflared` (the tunnel).
+- **termux-services is installed and working.** Services: `sshd`, `backend`
+  (this blog), `cloudflared` (the tunnel), `watchdog` (keep-alive), and `cloud`
+  (an rclone WebDAV server, now disabled).
 - **Termux came from the Google Play Store** (`installer=com.android.vending`),
   NOT F-Droid/GitHub as previously recorded. This matters: Termux:Boot must be
   installed from the same source or signatures differ and it silently fails.
@@ -32,10 +33,19 @@ Run a small web app for 5–10 users:
   routes `api.nathanspersonal.win` to `127.0.0.1:5000`.
 - **copyparty** is still pip-installed but is not a service and is not running.
 
-**Known operational weakness:** the phone drops off the network when it sleeps,
-which takes the API down (the static blog stays up and shows an offline state).
-`termux-wake-lock` is now held, but the Android battery-optimisation exemption
-for Termux still needs to be granted by hand.
+**Staying up.** The phone is kept plugged in and online. Three layers:
+- `runit` restarts any service whose process dies.
+- The `watchdog` service (`backend/service/watchdog-run`) covers what runit
+  cannot see: a backend that is alive but wedged, and a tunnel process that is
+  running but no longer reachable from the internet. It restarts only after 3
+  consecutive failed checks, 60s apart, and deliberately does nothing when the
+  phone has no route out at all - a network outage is not the tunnel's fault.
+  Verified 27 Dec 2026 by stopping the backend: recovered unattended in ~3 min.
+- `termux-wake-lock` is re-acquired every time the watchdog starts.
+
+**Still manual:** the Android battery-optimisation exemption for Termux, and
+Termux:Boot (not installed; Termux came from the Play Store, so a matching build
+is needed). Without Termux:Boot nothing restarts after a device reboot.
 
 **Security, resolved 27 Dec 2026:**
 - The `cloud` rclone WebDAV service was reachable on the wifi with a plaintext,
