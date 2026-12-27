@@ -9,6 +9,7 @@ import { errorState, emptyState, workingState } from "./lib/states.js";
 import { applyStoredTheme, mountThemeToggle } from "./lib/theme.js";
 import { renderBlocks } from "./lib/blocks.js";
 import { mountHeart, mountComments } from "./lib/engagement.js";
+import "./pwa.js";
 
 applyStoredTheme();
 mountThemeToggle($("#theme-slot"));

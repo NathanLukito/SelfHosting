@@ -1,0 +1,16 @@
+{
+  "name": "Writing desk",
+  "short_name": "Writing desk",
+  "description": "Write and publish posts for Portmanteaus & Ponderings.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "pp-admin",
+  "display": "standalone",
+  "background_color": "#131820",
+  "theme_color": "#131820",
+  "icons": [
+    { "src": "../icons/admin-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icons/admin-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

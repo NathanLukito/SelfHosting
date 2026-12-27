@@ -5,6 +5,7 @@ import { el, clear, icon, toast, confirmDialog, qs } from "./dom.js";
 import { mountPostList, mountComments, findCached, upsertCached } from "./posts.js";
 import { createEditor } from "./editor.js";
 import { healthIndicator } from "./health.js";
+import "../../js/pwa.js";
 
 const views = {
   boot: qs("#view-boot"),
