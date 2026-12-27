@@ -21,20 +21,28 @@ Three surfaces, deliberately different:
 
 ## Colour
 
+Off-white paper, oak ink, yellow highlighter.
+
 | Token | Light | Use |
 |---|---|---|
-| `--bg` | `#faf9f6` | Warm paper |
+| `--bg` | `#faf8f3` | Off-white paper |
 | `--surface` | `#ffffff` | Raised panels, inputs |
-| `--surface-2` | `#f3f1ec` | Code blocks, hover |
-| `--line` | `#e5e7eb` | Hairline rules — the main structural device |
-| `--text` | `#1a1a1a` | Deep charcoal, never `#000` |
-| `--muted` | `#6b6861` | Secondary text |
-| `--accent` | `#2d5a27` | Forest green. Links, focus, interactive state only |
+| `--surface-2` | `#f4f0e7` | Code blocks, hover |
+| `--line` | `#e6e0d4` | Hairline rules — the main structural device |
+| `--text` | `#1f1b16` | Warm charcoal, never `#000` |
+| `--muted` | `#6b6157` | Secondary text |
+| `--accent` | `#8a5a2b` | **Oak.** Links, focus, anything actionable |
+| `--highlight` | `#f2c230` | **Yellow.** Fills and marks only |
 
-Dark mode is a real mode, not an inversion: warm near-black `#14130f` so the
-paper feeling survives, with the accent lifted to `#8fc47f` to clear 4.5:1.
+**The rule that makes this work:** yellow is a highlighter, never type. On this
+paper yellow text measures **1.7:1** — illegible. As a fill behind dark text it
+measures **10:1**. So yellow appears as the kicker stripe, the active filter,
+the Subscribe button and the mark under a tag; oak carries every link, because
+it clears 5.5:1 as type.
 
-**The accent is never decorative.** It marks something you can act on.
+Dark mode is warm near-black `#16130e` with oak lifted to `#c99a63`. Yellow
+clears 11:1 there, so it may carry type in the dark — but keep it consistent
+with light mode and use it as a mark anyway.
 
 ## Type
 
