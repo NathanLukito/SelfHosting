@@ -16,10 +16,30 @@ Run a small web app for 5–10 users:
 - Boot script: `~/.termux/boot/start-services` (termux-wake-lock + sources `$PREFIX/etc/profile`, which starts termux-services). The old `start-cloud.sh` was deleted.
 - Services are meant to run under **termux-services** (`sv-enable`, `sv status`, `sv restart`). Service dirs are in `$PREFIX/var/service/<name>/`, each with a `run` script and `log/run` symlinked to `$PREFIX/share/termux-services/svlogger`. Logs are in `$PREFIX/var/log/sv/<name>/current`.
 
-**Not confirmed. Check these on the phone:**
-- whether `termux-services` and Termux:Boot are installed, and Termux:Boot has been opened once (Termux and Termux:Boot must come from the same source)
-- whether `cloudflared` is installed or has an existing service or `~/.cloudflared/config.yml` (a config.yml stops quick tunnels from starting)
-- whether **copyparty** (pip) is still installed or running as a service. The user disliked its UI. To remove it: `sv-disable copyparty; pip uninstall copyparty`. The copyparty password used earlier was exposed and shouldn't be reused.
+**Verified 27 Dec 2026 (these replace the old unconfirmed list):**
+- **termux-services is installed and working.** Services: `sshd`, `cloud`
+  (an rclone WebDAV server), `backend` (this blog), `cloudflared` (the tunnel).
+- **Termux came from the Google Play Store** (`installer=com.android.vending`),
+  NOT F-Droid/GitHub as previously recorded. This matters: Termux:Boot must be
+  installed from the same source or signatures differ and it silently fails.
+- **Termux:Boot is NOT installed** (`com.termux.boot` absent). `~/.termux/boot/
+  start-services` now exists and is executable, but nothing runs it until that
+  app is installed and opened once.
+- **Termux:API is NOT installed**, so `termux-battery-status` is unavailable and
+  the dashboard shows battery as "not reported". Everything degrades gracefully.
+- **cloudflared 2026.6.1** installed from the Termux repo (`pkg install
+  cloudflared` works - no need for the GitHub binary). Named tunnel `blog`
+  routes `api.nathanspersonal.win` to `127.0.0.1:5000`.
+- **copyparty** is still pip-installed but is not a service and is not running.
+
+**Known operational weakness:** the phone drops off the network when it sleeps,
+which takes the API down (the static blog stays up and shows an offline state).
+`termux-wake-lock` is now held, but the Android battery-optimisation exemption
+for Termux still needs to be granted by hand.
+
+**Security, outstanding:** the `cloud` rclone service binds `:8080` on ALL
+interfaces instead of 127.0.0.1, and its WebDAV password sits in plaintext in
+its run script and has been exposed. Rotate it; `sv-disable cloud` if unused.
 
 ## The PC (Windows, user folder `C:\Users\table`)
 - SSH client with a saved "Phone server" connection (host `100.123.238.12`, port `8022`, user `u0_a358`).
