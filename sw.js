@@ -7,7 +7,7 @@
 // Bump VERSION on any change to the shell. The old cache is deleted on
 // activate, so a deploy never leaves a visitor on a half-old set of files.
 
-const VERSION = "v3";
+const VERSION = "v4";
 const SHELL = `shell-${VERSION}`;
 const CONTENT = `content-${VERSION}`;
 const MEDIA = `media-${VERSION}`;
@@ -44,6 +44,7 @@ const SHELL_FILES = [
   "./js/lib/motion.js",
   "./js/lib/signup.js",
   "./styles/editorial.css",
+  "./styles/layouts.css",
 ];
 
 self.addEventListener("install", (event) => {
