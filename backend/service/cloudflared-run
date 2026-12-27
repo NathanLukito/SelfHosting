@@ -1,0 +1,21 @@
+#!/data/data/com.termux/files/usr/bin/sh
+# termux-services run script for the Cloudflare Tunnel.
+#
+# Install (on the phone, once):
+#   mkdir -p $PREFIX/var/service/cloudflared/log
+#   cp ~/SelfHosting/backend/service/cloudflared-run $PREFIX/var/service/cloudflared/run
+#   chmod +x $PREFIX/var/service/cloudflared/run
+#   ln -sf $PREFIX/share/termux-services/svlogger $PREFIX/var/service/cloudflared/log/run
+#   sv-enable cloudflared
+#
+# Tunnel config lives in ~/.cloudflared/config.yml and routes
+# api.nathanspersonal.win -> http://127.0.0.1:5000.
+#
+# Logs: $PREFIX/var/log/sv/cloudflared/current
+
+export PATH=/data/data/com.termux/files/usr/bin:$PATH
+export HOME=/data/data/com.termux/files/home
+
+# --no-autoupdate: an unattended binary swap on a phone that nobody is watching
+# is a worse failure than running a slightly old build.
+exec cloudflared --no-autoupdate tunnel run blog 2>&1
