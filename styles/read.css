@@ -923,3 +923,23 @@ a.card:hover h4 {
 .body pre {
   clear: both;
 }
+
+/* Oak ink, yellow marks. */
+.body > p:first-of-type::first-letter {
+  color: var(--accent);
+}
+.body blockquote {
+  border-left-color: var(--highlight);
+}
+.body a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.body a:hover {
+  text-decoration-color: var(--accent);
+}
+.signup__btn {
+  color: var(--on-highlight);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}

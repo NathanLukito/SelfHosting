@@ -565,3 +565,68 @@
     max-width: 68ch;
   }
 }
+
+/* ======================================================================
+   Oak and yellow.
+   Oak carries anything you can act on, because it clears 5.5:1 on this
+   paper. Yellow is a highlighter: it only ever appears as a fill behind
+   dark text, or as a mark beneath it. It is never type on paper.
+   ====================================================================== */
+
+/* The kicker reads as a highlighter stripe, not a coloured label. */
+.lead__kicker {
+  color: var(--text);
+}
+.lead__kicker::before {
+  content: "";
+  width: 22px;
+  height: 10px;
+  background: var(--highlight);
+}
+.lead__kicker::after {
+  background: var(--line);
+}
+
+/* Headline hover: a highlighter swipe behind the words rather than a rule. */
+.lead__title a {
+  background-image: linear-gradient(var(--highlight), var(--highlight));
+  background-size: 0% 0.32em;
+  background-position: 0 88%;
+}
+.lead__title a:hover {
+  color: var(--text);
+  background-size: 100% 0.32em;
+}
+
+.entry__title span {
+  background-image: linear-gradient(var(--highlight), var(--highlight));
+  background-size: 0% 0.3em;
+  background-position: 0 92%;
+}
+.entry:hover .entry__title span {
+  background-size: 100% 0.3em;
+}
+
+/* Tags: oak type, marked underneath. */
+.entry__tag {
+  color: var(--accent);
+  padding-bottom: 1px;
+  box-shadow: inset 0 -4px 0 var(--highlight-soft);
+}
+
+/* The one filled control on the page. Dark text on yellow is 10:1. */
+.filter[aria-pressed="true"] {
+  color: var(--on-highlight);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+.signup__btn {
+  color: var(--on-highlight);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+.signup__btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--highlight) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--highlight) 86%, var(--text));
+}

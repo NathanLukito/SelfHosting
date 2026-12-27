@@ -7,24 +7,31 @@
 @import url("https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
-  /* Paper and ink */
-  --bg: #faf9f6;
+  /* Off-white paper, oak ink, yellow highlighter. */
+  --bg: #faf8f3;
   --surface: #ffffff;
-  --surface-2: #f3f1ec;
-  --line: #e5e7eb;
-  --line-strong: #d6d3cb;
+  --surface-2: #f4f0e7;
+  --line: #e6e0d4;
+  --line-strong: #d4cbb9;
 
-  --text: #1a1a1a;
-  --muted: #6b6861;
-  --faint: #93908a;
+  --text: #1f1b16;
+  --muted: #6b6157;
+  --faint: #938a7d;
 
-  /* One muted accent. Links, focus, interactive state - nothing decorative. */
-  --accent: #2d5a27;
-  --accent-hover: #24481f;
-  --accent-soft: rgba(45, 90, 39, 0.08);
+  /* Oak is the ink accent: links, focus, anything you can act on.
+     It clears 5.5:1 on the paper, which yellow never could. */
+  --accent: #8a5a2b;
+  --accent-hover: #6f4721;
+  --accent-soft: rgba(138, 90, 43, 0.09);
+
+  /* Yellow is a highlighter, never type. At 1.7:1 on this paper it is
+     unreadable as text; as a fill behind dark text it reaches 10:1. */
+  --highlight: #f2c230;
+  --highlight-soft: rgba(242, 194, 48, 0.3);
+  --on-highlight: #1f1b16;
 
   /* Status. Used sparingly and never as decoration. */
-  --ok: #2d5a27;
+  --ok: #5a7a33;
   --warn: #8a6100;
   --danger: #a3301f;
   --live: #8a6100;
@@ -78,21 +85,26 @@
    and the accent is lifted until it clears 4.5:1 against it. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14130f;
-    --surface: #1b1a16;
-    --surface-2: #232019;
-    --line: #2f2c25;
-    --line-strong: #413d34;
+  --bg: #16130e;
+    --surface: #1d1a14;
+    --surface-2: #252018;
+    --line: #322c22;
+    --line-strong: #463e30;
 
-    --text: #f2f0ea;
-    --muted: #a6a199;
-    --faint: #7d7870;
+    --text: #f3efe6;
+    --muted: #a8a096;
+    --faint: #7d756a;
 
-    --accent: #8fc47f;
-    --accent-hover: #a8d79a;
-    --accent-soft: rgba(143, 196, 127, 0.12);
+    --accent: #c99a63;
+    --accent-hover: #dcb07a;
+    --accent-soft: rgba(201, 154, 99, 0.14);
 
-    --ok: #8fc47f;
+    /* Yellow clears 11:1 here, so it can carry type in the dark. */
+    --highlight: #f2c230;
+    --highlight-soft: rgba(242, 194, 48, 0.22);
+    --on-highlight: #16130e;
+
+    --ok: #a8c47f;
     --warn: #e0a93b;
     --danger: #e8705e;
     --live: #e0a93b;
@@ -101,21 +113,26 @@
 }
 
 :root[data-theme="dark"] {
-  --bg: #14130f;
-  --surface: #1b1a16;
-  --surface-2: #232019;
-  --line: #2f2c25;
-  --line-strong: #413d34;
+  --bg: #16130e;
+  --surface: #1d1a14;
+  --surface-2: #252018;
+  --line: #322c22;
+  --line-strong: #463e30;
 
-  --text: #f2f0ea;
-  --muted: #a6a199;
-  --faint: #7d7870;
+  --text: #f3efe6;
+  --muted: #a8a096;
+  --faint: #7d756a;
 
-  --accent: #8fc47f;
-  --accent-hover: #a8d79a;
-  --accent-soft: rgba(143, 196, 127, 0.12);
+  --accent: #c99a63;
+  --accent-hover: #dcb07a;
+  --accent-soft: rgba(201, 154, 99, 0.14);
 
-  --ok: #8fc47f;
+  /* Yellow clears 11:1 here, so it can carry type in the dark. */
+  --highlight: #f2c230;
+  --highlight-soft: rgba(242, 194, 48, 0.22);
+  --on-highlight: #16130e;
+
+  --ok: #a8c47f;
   --warn: #e0a93b;
   --danger: #e8705e;
   --live: #e0a93b;
