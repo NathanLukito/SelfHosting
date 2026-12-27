@@ -29,7 +29,12 @@ export PYTHONUNBUFFERED=1
 #
 # 2>&1 sends waitress's stderr into the same pipe svlogger reads, so tracebacks
 # end up in the log file instead of being discarded.
-exec ./venv/bin/waitress-serve \
+# Termux's python is the only interpreter on the device and already has every
+# dependency, including the prebuilt Pillow with WebP. A venv would hide that
+# Pillow and force a slow source build, so there is deliberately no venv here.
+export PATH="$PREFIX/bin:$PATH"
+
+exec waitress-serve \
   --listen=127.0.0.1:5000 \
   --threads=4 \
   --connection-limit=64 \
