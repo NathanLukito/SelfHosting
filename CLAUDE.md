@@ -23,9 +23,15 @@ Run a small web app for 5–10 users:
 - **Termux came from the Google Play Store** (`installer=com.android.vending`),
   NOT F-Droid/GitHub as previously recorded. This matters: Termux:Boot must be
   installed from the same source or signatures differ and it silently fails.
-- **Termux:Boot is NOT installed** (`com.termux.boot` absent). `~/.termux/boot/
-  start-services` now exists and is executable, but nothing runs it until that
-  app is installed and opened once.
+- **Termux:Boot is not a separate app any more, and is not needed.** It was
+  pulled from Google Play in Sep 2024 and merged into the main Termux app
+  (termux-play-store PR #47). Verified 27 Dec 2026 by reading the installed
+  APK: it declares `android.permission.RECEIVE_BOOT_COMPLETED`, registers
+  `com.termux.app.TermuxBootReceiver`, and its dex references `/.termux/boot`.
+  RECEIVE_BOOT_COMPLETED is a normal permission, so it is granted at install
+  with nothing to toggle. `~/.termux/boot/start-services` exists and is
+  executable, so the Termux side of boot is already complete.
+  **What actually blocks it is Xiaomi, not Termux** - see below.
 - **Termux:API is NOT installed**, so `termux-battery-status` is unavailable and
   the dashboard shows battery as "not reported". Everything degrades gracefully.
 - **cloudflared 2026.6.1** installed from the Termux repo (`pkg install
@@ -47,9 +53,14 @@ Run a small web app for 5–10 users:
   Verified 27 Dec 2026 by stopping the backend: recovered unattended in ~3 min.
 - `termux-wake-lock` is re-acquired every time the watchdog starts.
 
-**Still manual:** the Android battery-optimisation exemption for Termux, and
-Termux:Boot (not installed; Termux came from the Play Store, so a matching build
-is needed). Without Termux:Boot nothing restarts after a device reboot.
+**Still manual (HyperOS 3.0 / Android 16 on a POCO X6 5G, 23122PCD1G):**
+- **Autostart** for Termux. Xiaomi withholds BOOT_COMPLETED from apps that do
+  not have it, so the boot receiver never fires however correct the script is.
+  Settings > Apps > Manage apps > Termux > Autostart.
+- **Battery saver > No restrictions** for Termux. Confirmed 27 Dec 2026 that
+  `com.termux` is NOT in the doze whitelist (`dumpsys deviceidle whitelist`).
+
+Until the Autostart toggle is on, nothing restarts after a reboot.
 
 **Security, resolved 27 Dec 2026:**
 - The `cloud` rclone WebDAV service was reachable on the wifi with a plaintext,
