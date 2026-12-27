@@ -83,7 +83,7 @@ export function mountConsole(root) {
   host.textContent = API_BASE.replace(/^https?:\/\//, "");
 
   const dials = {
-    requests: dial("requests", { note: "your own polling is not counted" }),
+    requests: dial("requests"),
     posts: dial("posts"),
     reply: dial("reply"),
     clock: dial("clock"),
@@ -258,12 +258,12 @@ export function mountConsole(root) {
       state.baseUptime = data.uptime_seconds;
       state.baseAt = Date.now();
       paintUptime();
-      uptimeSub.textContent = "since the Flask process last started, not since the phone booted";
+      uptimeSub.textContent = "";
     } else {
       state.baseUptime = null;
       uptimeVal.textContent = "unavailable";
       uptimeVal.classList.remove("tele");
-      uptimeSub.textContent = "the backend did not report an uptime";
+      uptimeSub.textContent = "not reported";
     }
 
     state.prev = data;
@@ -308,8 +308,8 @@ export function mountConsole(root) {
       lamp.textContent = err instanceof ApiError && err.offline ? "No answer" : "Error";
       setStale(true);
       uptimeSub.textContent = state.lastOkAt
-        ? `frozen at the last reading, taken ${clockTime(new Date(state.lastOkAt))}`
-        : "no reading yet";
+        ? `last reading ${clockTime(new Date(state.lastOkAt))}`
+        : "no reading";
       pushLog(false, err && err.offline ? "no answer" : `error: ${err.message}`, ms);
       render(
         alertSlot,
@@ -370,10 +370,10 @@ export function mountConsole(root) {
     pauseText.textContent = state.paused ? "Resume polling" : "Pause polling";
     if (state.paused) {
       clearInterval(state.timer);
-      uptimeSub.textContent = "paused, to leave the phone alone";
+      uptimeSub.textContent = "paused";
       announce(live, "Polling paused. The phone is left alone until you resume.");
     } else {
-      uptimeSub.textContent = "since the Flask process last started, not since the phone booted";
+      uptimeSub.textContent = "";
       schedule();
       poll({ manual: true });
       announce(live, "Polling resumed.");

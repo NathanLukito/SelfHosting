@@ -21,6 +21,7 @@
         <nav class="topbar__nav" aria-label="Sections">
           <a class="topbar__link" href="#/posts" data-nav="posts">Posts</a>
           <a class="topbar__link" href="#/comments" data-nav="comments">Comments</a>
+          <a class="topbar__link topbar__link--out" href="../index.html">View blog</a>
         </nav>
         <div class="topbar__end">
           <button type="button" class="icon-btn" id="theme-btn" aria-label="Theme: follow system">
@@ -41,7 +42,6 @@
       <section class="view view--center" id="view-login" hidden>
         <form class="auth" id="login-form" novalidate>
           <h1 class="auth__h">Sign in</h1>
-          <p class="auth__sub">One blogger, one phone. There is nothing else here.</p>
           <div class="auth__health" id="login-health"></div>
 
           <div class="field">
@@ -73,6 +73,7 @@
           <p class="auth__error" id="login-error" role="alert" hidden></p>
 
           <button class="btn btn--primary btn--block" type="submit" id="login-submit">Sign in</button>
+          <a class="auth__back" href="../index.html">Back to the blog</a>
         </form>
       </section>
 

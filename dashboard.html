@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dashboard &mdash; Portmanteaus &amp; Ponderings</title>
+    <meta name="description" content="Server readings and posting activity." />
+    <meta name="color-scheme" content="dark light" />
+    <link rel="stylesheet" href="styles/console.css" />
+    <script>
+      try {
+        var t = localStorage.getItem("sh_theme");
+        if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+      <div class="wrap topbar__in">
+        <a class="mark" href="index.html"><b>Portmanteaus &amp; Ponderings</b></a>
+        <nav class="nav" aria-label="Site">
+          <a class="nav__a" href="index.html">Posts</a>
+          <a class="nav__a" href="dashboard.html" aria-current="page">Dashboard</a>
+          <a class="nav__a nav__a--cta" href="admin/">Log in</a>
+          <span id="theme-slot"></span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <div class="reveal">
+        <h1 class="vh">Dashboard</h1>
+
+        <section class="panel" id="console" aria-labelledby="console-h" data-stale="0">
+          <h2 class="vh" id="console-h">Server</h2>
+
+          <div class="strip">
+            <span class="lamp" id="lamp" data-link="unknown" data-beat="0">Checking</span>
+            <span class="strip__host" id="host"></span>
+            <span class="strip__ctl">
+              <button class="btn-quiet" id="poll-now" type="button"></button>
+              <button class="btn-quiet" id="poll-pause" type="button" aria-pressed="false"></button>
+            </span>
+          </div>
+
+          <div class="rack" id="rack">
+            <div class="hero">
+              <span class="hero__label">Uptime</span>
+              <span class="hero__val tele is-stale" id="uptime">--:--:--</span>
+              <span class="hero__sub" id="uptime-sub"></span>
+            </div>
+            <!-- dials and meters are built by js/lib/telemetry.js -->
+          </div>
+
+          <div class="alert-slot" id="console-alert"></div>
+          <div class="gauges" id="gauges"></div>
+
+          <details class="log">
+            <summary><span id="log-count">no checks yet</span></summary>
+            <ul class="log__list" id="log-list"></ul>
+          </details>
+
+          <p class="vh" id="console-live" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="viz" id="activity" aria-label="Posting activity" data-stale="0"></section>
+      </div>
+
+      <noscript>
+        <div class="state state--offline noscript-state">
+          <h2>This page needs JavaScript</h2>
+          <p>The readings are fetched in the browser. Turn JavaScript on for this site and reload.</p>
+        </div>
+      </noscript>
+    </main>
+
+    <script type="module" src="js/stats.js"></script>
+  </body>
+</html>

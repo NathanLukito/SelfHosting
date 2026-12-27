@@ -1091,3 +1091,25 @@ body {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ---- links out of the admin -------------------------------------------- */
+.auth__back {
+  display: block;
+  margin-top: var(--s4);
+  text-align: center;
+  font-size: var(--t-sm);
+  color: var(--muted);
+  text-decoration: none;
+  min-height: 44px;
+  line-height: 44px;
+}
+.auth__back:hover {
+  color: var(--accent);
+}
+/* Leaves the admin entirely, so it is set apart from the section links. */
+.topbar__link--out {
+  color: var(--muted);
+}
+.topbar__link--out:hover {
+  color: var(--accent);
+}
