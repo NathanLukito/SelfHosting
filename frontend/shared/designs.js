@@ -8,10 +8,6 @@
 // Adding a design is two steps: a row here, and a `[data-design="…"]` rule in
 // styles/read.css. Nothing else needs to know - the server stores the slug
 // without owning the list.
-//
-// The carousel block carries a list of {title, body, image} items, which is
-// exactly what SmartArt turns into diagrams. So most of the structural
-// layouts - process, timeline, comparison, pyramid - live there.
 
 /**
  * `id` goes into the block and onto `data-design`.
@@ -72,17 +68,10 @@ export const DESIGNS = {
     { id: "banner", label: "Banner", hint: "Wide tinted band" },
     { id: "stat", label: "Statistic", hint: "Title as a big figure" },
   ],
-  // The SmartArt set. Same slides, very different diagrams.
   carousel: [
-    { id: "slides", label: "Carousel", hint: "One at a time, with arrows" },
+    { id: "slides", label: "Slides", hint: "One at a time" },
     { id: "peek", label: "Peek", hint: "Next slide shows at the edge" },
-    { id: "grid", label: "Grid", hint: "All of them at once" },
-    { id: "steps", label: "Process", hint: "Numbered steps, chevrons between" },
-    { id: "timeline", label: "Timeline", hint: "Down a rail, dated or ordered" },
-    { id: "compare", label: "Comparison", hint: "Side by side, for two or four" },
-    { id: "stats", label: "Figures", hint: "Title as a big number, body beneath" },
-    { id: "pyramid", label: "Pyramid", hint: "Widest first, narrowing down" },
-    { id: "checklist", label: "Checklist", hint: "Ticked list with headings" },
+    { id: "stack", label: "Stack", hint: "Tall cards, scrolls sideways" },
   ],
   video: [
     { id: "plain", label: "Plain", hint: "Standard player" },
@@ -107,17 +96,3 @@ export function designsFor(type) {
   return DESIGNS[type] || [];
 }
 
-/**
- * Designs that lay slides out as a static diagram rather than a scroller.
- * The renderer uses this to drop the arrows and dots, which would otherwise
- * sit under a grid doing nothing.
- */
-export const STATIC_CAROUSEL = new Set([
-  "grid",
-  "steps",
-  "timeline",
-  "compare",
-  "stats",
-  "pyramid",
-  "checklist",
-]);
