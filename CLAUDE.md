@@ -57,8 +57,17 @@ Run a small web app for 5–10 users:
 - **Autostart** for Termux. Xiaomi withholds BOOT_COMPLETED from apps that do
   not have it, so the boot receiver never fires however correct the script is.
   Settings > Apps > Manage apps > Termux > Autostart.
-- **Battery saver > No restrictions** for Termux. Confirmed 27 Dec 2026 that
-  `com.termux` is NOT in the doze whitelist (`dumpsys deviceidle whitelist`).
+- **Battery optimisation exemption** for Termux. Status UNKNOWN, and not
+  checkable from Termux: `dumpsys deviceidle whitelist` and `cmd deviceidle`
+  both return "Permission Denial: ... missing android.permission.DUMP". An
+  earlier note here claimed the exemption was confirmed absent; that was a
+  misread of the denial text by a grep for "termux", which of course does not
+  appear in an error message. Do not re-run that check and believe it.
+  Verify on the phone instead: Settings search > Battery optimization >
+  All apps > Termux should read "Don't optimize". Note also that `am start`
+  over ssh cannot open that screen - Android blocks background activity
+  launches, so the intent reports "Starting:" and is then discarded unless
+  Termux is already in the foreground.
 
 Until the Autostart toggle is on, nothing restarts after a reboot.
 
